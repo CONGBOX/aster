@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aster · 人人版逻辑预览</title>
+<style>
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html{scroll-behavior:smooth}
+  :root{
+    --bg:#07060c;
+    --text:#f7f4ff;
+    --dim:rgba(245,242,255,.6);
+    --dim2:rgba(245,242,255,.36);
+    --line:rgba(255,255,255,.09);
+    --line2:rgba(255,255,255,.05);
+    --accent:#a78bfa;
+    --accent2:#7c3aed;
+    --accent3:#c4b5fd;
+    --mint:#34d399;
+    --amber:#fbbf24;
+    --rose:#fb7185;
+    --mono:"SF Mono",ui-monospace,Menlo,monospace;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1000px 600px at 12% -6%, rgba(76,50,144,.5), transparent 62%),
+      radial-gradient(800px 520px at 96% 2%, rgba(28,64,120,.3), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Helvetica Neue",sans-serif;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  button:focus-visible{outline:2px solid var(--accent3);outline-offset:2px}
+  [hidden]{display:none!important}
+  .ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .sprite{position:absolute;width:0;height:0;overflow:hidden}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 34px}
+
+  /* ===== 顶部 ===== */
+  .hero{padding:56px 0 34px}
+  .hero-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:54px;align-items:end}
+  .kicker{font-size:12px;letter-spacing:.16em;color:var(--accent3);font-weight:600;text-transform:uppercase}
+  .kicker i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);margin-right:8px;vertical-align:1px}
+  h1{font-size:58px;line-height:1.1;letter-spacing:-.035em;font-weight:650;margin:16px 0 0}
+  h1 em{font-style:normal;color:var(--accent3)}
+  .hero-lead{font-size:16px;line-height:1.85;color:var(--dim);margin:18px 0 0;max-width:560px}
+  .hero-lead b{color:var(--text);font-weight:600}
+
+  .prics{display:grid;gap:12px}
+  .pric{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.025)}
+  .pric .pn{font-family:var(--mono);font-size:11px;color:var(--accent3);padding-top:3px;letter-spacing:.04em;flex:none}
+  .pric b{display:block;font-size:15px;font-weight:600;letter-spacing:.01em}
+  .pric p{margin:3px 0 0;font-size:12.5px;line-height:1.65;color:var(--dim)}
+
+  /* ===== 页签 ===== */
+  .pnav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:sticky;top:0;z-index:40;padding:14px 0;background:linear-gradient(180deg,rgba(7,6,12,.96) 76%,rgba(7,6,12,0));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .pnav button{display:block;text-align:left;border:1px solid var(--line);border-radius:14px;padding:13px 15px 14px;background:rgba(255,255,255,.022);transition:background .18s,border-color .18s,transform .18s}
+  .pnav button:hover{background:rgba(255,255,255,.05)}
+  .pnav button .n{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim2)}
+  .pnav button b{display:block;font-size:14px;font-weight:600;margin-top:2px}
+  .pnav button span{display:block;font-size:11.5px;color:var(--dim2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pnav button.on{border-color:rgba(167,139,250,.55);background:linear-gradient(180deg,rgba(124,58,237,.24),rgba(124,58,237,.08));box-shadow:0 8px 34px rgba(80,50,160,.18)}
+  .pnav button.on .n{color:var(--accent3)}
+
+  /* ===== 面板通用 ===== */
+  .pane{display:none;padding:30px 0 24px;min-height:620px}
+  .pane.on{display:block;animation:panein .25s ease both}
+  @keyframes panein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .split{display:grid;grid-template-columns:322px minmax(0,1fr);gap:40px;align-items:start}
+  .eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent3);font-weight:600;text-transform:uppercase}
+  aside h2{font-size:30px;line-height:1.25;letter-spacing:-.02em;font-weight:640;margin:10px 0 12px}
+  aside .copy{font-size:14px;line-height:1.85;color:var(--dim);margin:0 0 18px}
+  aside .copy b{color:var(--text);font-weight:600}
+  .micro{font-size:11.5px;line-height:1.7;color:var(--dim2);margin-top:14px}
+
+  .numlist{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:2px}
+  .numlist li{display:flex;gap:12px;padding:10px 2px;border-top:1px solid var(--line2);opacity:.55;transition:opacity .2s}
+  .numlist li:first-child{border-top:0}
+  .numlist li .n{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-size:10px;font-family:var(--mono);color:var(--dim2)}
+  .numlist li b{display:block;font-size:13px;font-weight:550}
+  .numlist li span{display:block;font-size:11.5px;line-height:1.62;color:var(--dim2);margin-top:1px}
+  .numlist li.on{opacity:1}
+  .numlist li.on .n{background:var(--accent);border-color:var(--accent);color:#1b1033;font-weight:700}
+  .numlist li.done{opacity:.8}
+  .numlist li.done .n{color:var(--mint);border-color:rgba(52,211,153,.45);background:rgba(52,211,153,.1)}
+
+  /* ===== 舞台 / 首次打开 ===== */
+  .stage{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;
+    background:radial-gradient(700px 300px at 50% -8%, rgba(110,73,214,.28), transparent 70%), #0a0813;
+    box-shadow:0 30px 80px rgba(0,0,0,.32)}
+  .stagebar{height:34px;display:flex;align-items:center;gap:18px;padding:0 16px;font-size:11.5px;color:var(--dim2);border-bottom:1px solid var(--line2);position:relative}
+  .stagebar .sapple{font-size:12px}
+  .stagebar b{color:var(--text);font-weight:600}
+  .stagebar .sright{margin-left:auto;display:flex;gap:14px;align-items:center;font-size:11px}
+  .stagebar .snotch{position:absolute;left:50%;top:0;transform:translateX(-50%);width:128px;height:23px;background:#000;border-radius:0 0 12px 12px}
+  .stagebody{padding:30px 28px 32px;display:flex;justify-content:center}
+
+  .obcard{width:min(600px,100%);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:18px 24px 20px;
+    background:linear-gradient(180deg,rgba(30,25,50,.8),rgba(13,11,23,.94));box-shadow:0 26px 60px rgba(0,0,0,.35)}
+  .obtop{display:flex;align-items:center;gap:10px;height:28px}
+  .obbrand{display:flex;align-items:center;gap:8px}
+  .orb{display:inline-block;width:16px;height:16px;border-radius:50%;flex:none;
+    background:radial-gradient(circle at 32% 28%,#ece2ff,#a78bfa 42%,#6d28d9 76%,#2e1065);
+    box-shadow:0 0 14px rgba(167,139,250,.55)}
+  .obbrand b{font-size:13px;font-weight:650}
+  .obdots{display:flex;gap:5px;margin-left:auto;align-items:center}
+  .obdots i{display:block;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.16);transition:all .2s}
+  .obdots i.on{width:16px;border-radius:99px;background:var(--accent3)}
+  .obskip{font-size:11px;color:var(--dim2);padding:4px 7px;border-radius:6px}
+  .obskip:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .obbody{min-height:348px;display:flex;flex-direction:column;justify-content:center;padding:8px 0 4px}
+  .obcenter{text-align:center;display:flex;flex-direction:column;align-items:center}
+  .oborb{width:88px;height:88px;border-radius:50%;margin:4px 0 16px;
+    background:radial-gradient(circle at 32% 28%,#f0e9ff 0%,#bca5ff 30%,#7c3aed 62%,#2c1160 100%);
+    box-shadow:0 0 70px rgba(167,139,250,.45), inset -8px -10px 26px rgba(0,0,0,.28);animation:floatorb 5s ease-in-out infinite}
+  .oborb.sm{width:46px;height:46px;margin-bottom:10px;box-shadow:0 0 32px rgba(167,139,250,.4)}
+  @keyframes floatorb{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .obbody h3{font-size:25px;letter-spacing:-.01em;font-weight:620;margin:0 0 8px;text-align:center}
+  .obsub{font-size:13px;line-height:1.75;color:var(--dim);margin:0 0 14px;text-align:center}
+  .obtags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .obtags span{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:4px 11px;background:rgba(255,255,255,.03)}
+  .obtip{font-size:11px;color:var(--dim2);text-align:center;margin:12px 0 0}
+
+  .wantgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:2px 0 4px}
+  .want{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:3px;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.026);transition:all .16s}
+  .want:hover{background:rgba(255,255,255,.055)}
+  .want .wtop{display:flex;width:100%;align-items:center;justify-content:space-between;color:var(--dim);margin-bottom:4px}
+  .want .wmark{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;font-size:10px;color:#1c1134}
+  .want.on{border-color:rgba(167,139,250,.6);background:linear-gradient(180deg,rgba(124,58,237,.24),rgba(124,58,237,.08))}
+  .want.on .wtop{color:var(--accent3)}
+  .want.on .wmark{background:var(--accent);border-color:var(--accent);font-weight:700}
+  .want b{font-size:13.5px;font-weight:600}
+  .want span.wdesc{font-size:11px;line-height:1.5;color:var(--dim2)}
+
+  .perm{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.026);margin-bottom:8px}
+  .perm .pic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(167,139,250,.15);color:var(--accent3);flex:none}
+  .perm .ptxt{min-width:0;flex:1}
+  .perm b{display:block;font-size:13px;font-weight:600}
+  .perm .ptxt span{display:block;font-size:11px;line-height:1.55;color:var(--dim2);margin-top:1px}
+  .perm .permbtn{flex:none;font-size:11.5px;padding:6px 14px;border-radius:8px;background:rgba(139,92,246,.55);color:#fff}
+  .perm .permbtn:hover{background:rgba(139,92,246,.75)}
+  .perm.ok{border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.055)}
+  .perm.ok .permbtn{background:rgba(52,211,153,.16);color:var(--mint)}
+  .perm .auto{font-style:normal;font-size:11px;color:var(--mint);flex:none}
+  .obnone{border:1px dashed var(--line);border-radius:13px;padding:16px;font-size:12px;line-height:1.7;color:var(--dim);text-align:center}
+
+  .obdone-list{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:4px 0 14px}
+  .obdone-list span{font-size:12px;padding:5px 12px;border-radius:99px;border:1px solid rgba(52,211,153,.28);background:rgba(52,211,153,.07);color:#b9f5dc}
+  .oblink{font-size:11.5px;color:var(--dim2);text-align:center;margin-top:4px}
+  .oblink button{color:var(--accent3);text-decoration:underline;text-underline-offset:2px}
+
+  .obmini{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#030207;border-radius:99px;padding:7px 22px;border:1px solid rgba(255,255,255,.06);margin:14px 0 18px;font-size:12px;color:rgba(255,255,255,.86);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+  .obmini i{font-style:normal;color:var(--dim2)}
+
+  .obfoot{display:flex;justify-content:center;gap:8px;padding-top:14px;border-top:1px solid var(--line2)}
+  .btn{font-size:12.5px;min-width:96px;padding:8px 16px;border-radius:9px;font-weight:500}
+  .btn.primary{background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fff;box-shadow:0 6px 18px rgba(124,58,237,.35)}
+  .btn.primary:hover{filter:brightness(1.08)}
+  .btn.ghost{color:var(--dim);background:rgba(255,255,255,.055);border:1px solid var(--line)}
+
+  /* ===== 功能与连接 ===== */
+  .capwrap{display:grid;grid-template-columns:minmax(0,1.13fr) minmax(0,.87fr);gap:16px;align-items:start}
+  .capcard{border:1px solid var(--line);border-radius:20px;padding:20px 22px;background:linear-gradient(180deg,rgba(26,22,43,.72),rgba(12,10,22,.92))}
+  .caphead{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line2);padding-bottom:12px}
+  .caphead .capsmall{font-size:10px;letter-spacing:.12em;color:var(--dim2)}
+  .caphead h3{margin:1px 0 0;font-size:22px;font-weight:620;letter-spacing:-.01em}
+  .caphead .x{color:var(--dim2);font-size:18px;padding:0 2px}
+  .capgroup{padding-top:14px}
+  .grouplabel{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.06em;color:var(--dim2);margin-bottom:6px}
+  .grouplabel em{font-style:normal;font-size:10px;color:var(--accent3);border:1px solid rgba(167,139,250,.3);border-radius:99px;padding:1px 8px;letter-spacing:0}
+  .builtin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .bcap{display:flex;align-items:center;gap:10px;padding:10px 11px;border:1px solid var(--line2);border-radius:12px;background:rgba(255,255,255,.026)}
+  .bcap .bic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(167,139,250,.14);color:var(--accent3);flex:none}
+  .bcap .bic .ic{width:15px;height:15px}
+  .bcap b{display:block;font-size:12.5px;font-weight:600}
+  .bcap span{display:block;font-size:10px;color:var(--dim2)}
+  .bcap .bstate{margin-left:auto;flex:none;width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 7px rgba(52,211,153,.6)}
+
+  .optcap{display:flex;align-items:center;gap:12px;padding:13px 13px;border:1px solid var(--line);border-radius:13px;background:rgba(255,255,255,.026);margin-top:8px;transition:border-color .18s,background .18s}
+  .optcap.connected{border-color:rgba(52,211,153,.32);background:rgba(52,211,153,.055)}
+  .optcap .capname{min-width:0;flex:1}
+  .optcap .captop{display:flex;align-items:center;gap:8px}
+  .optcap .capname b{display:block;font-size:13px;font-weight:600}
+  .optcap .capname span{display:block;font-size:11px;line-height:1.55;color:var(--dim2);margin-top:1px}
+  .optcap .state{font-size:10.5px;color:var(--dim2);flex:none}
+  .optcap.connected .state{color:var(--mint)}
+  .conn{flex:none;font-size:11.5px;padding:5px 12px;border-radius:8px;border:1px solid rgba(167,139,250,.45);background:rgba(124,58,237,.2);color:#e7dcff}
+  .conn:hover{background:rgba(124,58,237,.36)}
+  .optcap.connected .conn{border-color:var(--line);background:rgba(255,255,255,.05);color:var(--dim)}
+
+  .capafter{border:1px solid var(--line);border-radius:20px;padding:17px 18px 16px;background:rgba(255,255,255,.022)}
+  .capafter h4{margin:0;font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.05em}
+  .capafter .afterhint{font-size:10.5px;color:var(--dim2);margin-top:2px}
+  .pretabs{display:flex;align-items:center;gap:4px;margin-top:12px;padding:4px;border:1px solid var(--line2);border-radius:10px;background:rgba(0,0,0,.25);flex-wrap:wrap}
+  .pretabs .pt{font-size:10.5px;color:var(--dim);padding:4px 7px;border-radius:6px;display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.04)}
+  .pretabs .pt.on{color:#fff;background:rgba(255,255,255,.11);font-weight:600}
+  .pretabs .pt.new{color:var(--accent3);border:1px dashed rgba(167,139,250,.45);background:rgba(124,58,237,.16)}
+  .pretabs .pt .ic{width:11px;height:11px}
+  .pretabs .ptempty{margin-left:auto;font-size:10px;color:var(--dim2);padding:0 5px}
+  .precompact{display:flex;align-items:center;gap:8px;margin-top:12px;padding:8px 14px;border-radius:99px;background:#020106;border:1px solid var(--line2);font-size:10.5px;color:rgba(255,255,255,.85);white-space:nowrap;overflow:hidden}
+  .precompact .pcr{margin-left:0;color:var(--accent3)}
+  .precompact .pcsp{margin-left:auto}
+  .prelist{margin:14px 0 0;padding:0;list-style:none;font-size:11.5px;line-height:1.8;color:var(--dim)}
+  .prelist li{display:flex;gap:7px}
+  .prelist li::before{content:"";flex:none;width:5px;height:5px;border-radius:50%;margin-top:7px;background:var(--accent)}
+  .prelist li.off{color:var(--dim2)}
+  .prelist li.off::before{background:rgba(255,255,255,.18)}
+
+  .statuslegend{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .stleg{border:1px solid var(--line2);border-radius:12px;padding:11px 13px;background:rgba(255,255,255,.02)}
+  .stleg b{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600}
+  .stleg b i{width:6px;height:6px;border-radius:50%;background:var(--dim2)}
+  .stleg:nth-child(2) b i{background:var(--mint)}
+  .stleg:nth-child(3) b i{background:var(--amber)}
+  .stleg span{display:block;font-size:10.5px;line-height:1.6;color:var(--dim2);margin-top:3px}
+
+  /* ===== 每台 Mac ===== */
+  .macgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .maccard{border:1px solid var(--line);border-radius:20px;padding:16px 16px 15px;background:rgba(255,255,255,.022)}
+  .screenmock{position:relative;height:178px;border-radius:13px;overflow:hidden;border:1px solid var(--line2);background:radial-gradient(500px 180px at 50% 0%, rgba(93,67,169,.22), transparent 70%), #0c0a14}
+  .mb{height:26px;display:flex;align-items:center;gap:10px;padding:0 11px;font-size:9px;color:rgba(255,255,255,.5)}
+  .mb b{color:#fff;font-weight:600}
+  .mb .sp{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .mb .dot{width:4px;height:4px;border-radius:50%;background:var(--mint)}
+  .notchmock{position:absolute;left:50%;top:0;transform:translateX(-50%);width:146px;height:26px;background:#000;border-radius:0 0 12px 12px;display:flex;align-items:center;justify-content:space-between;padding:0 13px;font-size:8.5px;color:#fff}
+  .notchmock i{font-style:normal;color:rgba(255,255,255,.7)}
+  .captions{padding:12px 3px 0;display:flex;gap:10px;align-items:baseline}
+  .captions b{font-size:13px;font-weight:600}
+  .captions span{font-size:11px;color:var(--dim2)}
+  .pillmock{position:absolute;left:50%;top:34px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;background:#020106;border:1px solid rgba(255,255,255,.08);border-radius:99px;padding:5px 19px;font-size:9px;color:rgba(255,255,255,.85);box-shadow:0 10px 28px rgba(0,0,0,.5)}
+  .pillmock span{color:var(--dim2)}
+  .measureline{position:absolute;left:50%;top:27px;width:1px;height:8px;background:var(--accent);opacity:.6}
+  .screennote{position:absolute;left:50%;bottom:13px;transform:translateX(-50%);font-size:9px;color:var(--dim2);white-space:nowrap}
+
+  .difftable{width:100%;border-collapse:collapse;margin-top:20px;font-size:12.5px}
+  .difftable th{text-align:left;font-size:11px;font-weight:500;letter-spacing:.05em;color:var(--dim2);padding:7px 12px;border-bottom:1px solid var(--line)}
+  .difftable td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top;line-height:1.55}
+  .difftable td:first-child{color:var(--text);font-weight:550;width:21%}
+  .difftable td:nth-child(2){color:var(--dim2);width:39%}
+  .difftable td:nth-child(3){color:var(--dim)}
+  .difftable td.yl{color:var(--amber)}
+  .difftable td.gn{color:#c9f7e4}
+  .difftable tr:last-child td{border-bottom:0}
+
+  /* ===== 要你拍板 ===== */
+  .dont{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:26px}
+  .dontcard{border:1px solid var(--line);border-radius:16px;padding:16px 18px;background:rgba(255,255,255,.022)}
+  .dontcard h3{margin:0 0 8px;font-size:14px;font-weight:600}
+  .dontcard p{margin:0;font-size:12px;line-height:1.78;color:var(--dim)}
+  .dontcard.keep{border-color:rgba(52,211,153,.24);background:rgba(52,211,153,.04)}
+  .dontcard.keep h3{color:#b8f2da}
+
+  .question{border:1px solid var(--line);border-radius:18px;padding:17px 19px;background:rgba(255,255,255,.022);margin-top:12px}
+  .question h3{margin:0 0 3px;font-size:15px;font-weight:600}
+  .question .qsub{margin:0 0 11px;font-size:11.5px;color:var(--dim2);line-height:1.6}
+  .opts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+  .opts.three{grid-template-columns:repeat(3,1fr)}
+  .opt{text-align:left;border:1px solid var(--line);border-radius:11px;padding:10px 12px;background:rgba(255,255,255,.024);transition:all .16s}
+  .opt:hover{background:rgba(255,255,255,.05)}
+  .opt b{display:block;font-size:12.5px;font-weight:600}
+  .opt span{display:block;font-size:10.5px;line-height:1.55;color:var(--dim2);margin-top:3px}
+  .opt.on{border-color:rgba(167,139,250,.55);background:rgba(124,58,237,.2)}
+  .opt .rec{font-size:9.5px;color:var(--accent3);border:1px solid rgba(167,139,250,.35);border-radius:99px;padding:0 6px;margin-left:5px;vertical-align:1px}
+  .qnote{margin:10px 0 0;font-size:11px;color:var(--dim2)}
+
+  .foot{margin-top:44px;border-top:1px solid var(--line2);padding:18px 0 46px;font-size:11.5px;color:var(--dim2);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+
+  @media (max-width:980px){
+    .hero-grid{grid-template-columns:1fr;gap:28px}
+    h1{font-size:44px}
+    .split{grid-template-columns:1fr;gap:24px}
+    .pnav{grid-template-columns:1fr 1fr}
+    .capwrap{grid-template-columns:1fr}
+    .macgrid{grid-template-columns:1fr}
+    .statuslegend{grid-template-columns:1fr}
+    .dont{grid-template-columns:1fr}
+    .opts.three{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true"><defs>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.2"/><path d="M3 9.2h18M8 2.5v4M16 2.5v4"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.2A2.2 2.2 0 0 1 6.2 3H11v18H6.2A2.2 2.2 0 0 1 4 18.8z"/><path d="M11 3h6.8A2.2 2.2 0 0 1 20 5.2v13.6a2.2 2.2 0 0 1-2.2 2.2H11"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 6.5"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 11l-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-2.4z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 2.5v4M14.5 2.5v4M9.5 17.5v4M14.5 17.5v4M2.5 9.5h4M2.5 14.5h4M17.5 9.5h4M17.5 14.5h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2H4.5z"/><path d="M10 21h4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6.5 12.5a9 9 0 0 1 11 0M10 16a4 4 0 0 1 4 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.4-3 7.5-7 9-4-1.5-7-4.6-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M7 9.5l5 5 5-5"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><circle cx="15.6" cy="7.6" r="3.1"/><path d="M7.4 18h9.1a3.2 3.2 0 0 0 .3-6.4 5.2 5.2 0 0 0-9.9.9A3 3 0 0 0 7.4 18z"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8M16 7h4M4 17h4M12 17h8"/><circle cx="14" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+  <div style="margin-top:24px;padding:12px 16px;border:1px solid rgba(167,139,250,.35);border-radius:12px;background:rgba(124,58,237,.14);font-size:13px;color:var(--dim)">
+    你选过了，v2 已按你的回答改好 → <a href="Aster-人人版-v2.html" style="color:var(--accent3);text-decoration:underline;text-underline-offset:2px">看 v2 预览</a>
+  </div>
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker"><i></i>Aster · 产品逻辑 · 预览 2026-12-18</div>
+        <h1>让每个人<br>都用得上。</h1>
+        <p class="hero-lead">功能已经齐了。这次只调一件事：把「给这台电脑写的」变成「<b>谁装上都能用</b>」。<br>不装 DSH、不装 Obsidian、不注册账号，也应该是一个完整的工具。</p>
+      </div>
+      <div class="prics">
+        <div class="pric"><span class="pn">01</span><div><b>开箱就能用</b><p>日历、提醒、天气、待办、番茄钟、电脑状态——装完就在。没有任何前置条件。</p></div></div>
+        <div class="pric"><span class="pn">02</span><div><b>连上才出现</b><p>DSH、Obsidian 从「前提」变成「可选连接」。没连的，不在首页和导航里占位置。</p></div></div>
+        <div class="pric"><span class="pn">03</span><div><b>什么 Mac 都放得下</b><p>有刘海贴刘海，没刘海落在菜单栏下；哪种芯片、哪块屏都认。</p></div></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="pnav" aria-label="预览页签">
+    <button class="on" data-pane="onboard"><span class="n">01</span><b>第一次打开</b><span>不用先懂 DSH、Obsidian</span></button>
+    <button data-pane="cap"><span class="n">02</span><b>功能与连接</b><span>连上才出现，没连不占位</span></button>
+    <button data-pane="macs"><span class="n">03</span><b>每台 Mac</b><span>刘海、外接屏、Intel</span></button>
+    <button data-pane="decide"><span class="n">04</span><b>要你拍板</b><span>这轮改什么，还剩什么</span></button>
+  </nav>
+
+  <!-- ================= 01 第一次打开 ================= -->
+  <section class="pane on" id="pane-onboard">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">01 · 第一次打开</div>
+        <h2>先问「你想用它做什么」</h2>
+        <p class="copy">现在第一次打开是 6 步：欢迎、权限、Obsidian、天气、登录启动、完成。对没装 DSH、没装 Obsidian 的人来说，一半的步骤是在布置一个空房间。</p>
+        <ol class="numlist" id="obFlow">
+          <li data-obflow="0" class="on"><span class="n">1</span><div><b>认识 Aster</b><span>一句话：我住在屏幕最上面。</span></div></li>
+          <li data-obflow="1"><span class="n">2</span><div><b>你想用它做什么</b><span>选到什么，才配置什么。</span></div></li>
+          <li data-obflow="2"><span class="n">3</span><div><b>只请求对应的权限</b><span>没选日历，就不弹日历的窗。</span></div></li>
+          <li data-obflow="3"><span class="n">4</span><div><b>好了</b><span>能用的列出来；没选的，去「设置 → 功能」开。</span></div></li>
+        </ol>
+        <p class="micro">「跳过」一直留着。跳过了也有一个能用的 Aster：时间、天气、计时不靠任何连接。右边可以点，是预览，不会真的弹权限窗。</p>
+      </aside>
+
+      <div class="stage">
+        <div class="stagebar">
+          <span class="sapple">●</span><b>Aster</b><span>文件</span><span>编辑</span><span>显示</span>
+          <span class="sright"><span>周三 12月18日</span><span>14:32</span></span>
+          <div class="snotch"></div>
+        </div>
+        <div class="stagebody">
+          <div class="obcard" id="obcard">
+            <div class="obtop">
+              <div class="obbrand"><span class="orb"></span><b>Aster</b></div>
+              <div class="obdots" id="obDots"></div>
+              <button class="obskip" id="obSkip">跳过</button>
+            </div>
+            <div class="obbody" id="obBody"></div>
+            <div class="obfoot" id="obFoot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 功能与连接 ================= -->
+  <section class="pane" id="pane-cap">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">02 · 功能与连接</div>
+        <h2>没连的，<br>不要出现在眼前</h2>
+        <p class="copy">设置里多一个「功能」页，分两半：<b>装完就能用的</b>，和<b>选配的</b>。</p>
+        <p class="copy">可选连接只有两项：<br>
+          · <b>DeepSeek Harness</b> —— 会话、工作区、余额、待确认、Mira 排日程<br>
+          · <b>Obsidian</b> —— 选一个 Vault，多一个「知识」</p>
+        <p class="copy">没连的时候，这些入口根本不存在。没有空的知识页，也没有点了会报错的会话。连上过、后来断了：位置留着，写一句原因和「重试」。</p>
+        <p class="micro">点右边「连接」试试。导航和紧凑岛会跟着变。</p>
+      </aside>
+
+      <div class="capwrap">
+        <div class="capcard" aria-label="设置里的功能页">
+          <div class="caphead"><div><span class="capsmall">设置</span><h3>功能</h3></div><span class="x">×</span></div>
+
+          <div class="capgroup">
+            <div class="grouplabel">装完就能用 <em>不需要账号</em></div>
+            <div class="builtin">
+              <div class="bcap"><span class="bic"><svg class="ic"><use href="#i-cal"/></svg></span><div><b>日程与提醒</b><span>今天的安排 · 2 个日历</span></div><span class="bstate" title="已连接"></span></div>
+              <div class="bcap"><span class="bic"><svg class="ic"><use href="#i-cloud"/></svg></span><div><b>天气</b><span>所在城市 · 18°</span></div><span class="bstate" title="已连接"></span></div>
+              <div class="bcap"><span class="bic"><svg class="ic"><use href="#i-cpu"/></svg></span><div><b>电脑状态</b><span>CPU 13% · 内存 42%</span></div><span class="bstate" title="已连接"></span></div>
+              <div class="bcap"><span class="bic"><svg class="ic"><use href="#i-clock"/></svg></span><div><b>专注计时</b><span>今日 0 分钟</span></div><span class="bstate" title="已连接"></span></div>
+            </div>
+          </div>
+
+          <div class="capgroup">
+            <div class="grouplabel">可选连接 <em>连上才出现</em></div>
+            <div class="optcap" id="rowDsh">
+              <span class="bic" style="width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(124,58,237,.2);color:var(--accent3);flex:none"><svg class="ic" style="width:15px;height:15px"><use href="#i-spark"/></svg></span>
+              <div class="capname"><div class="captop"><b>DeepSeek Harness</b><span class="state" id="dshState">未连接</span></div><span id="dshDesc">会话、工作区、余额、待确认、Mira 排日程</span></div>
+              <button class="conn" data-connect="dsh">连接</button>
+            </div>
+            <div class="optcap" id="rowObs">
+              <span class="bic" style="width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:rgba(167,139,250,.14);color:var(--accent3);flex:none"><svg class="ic" style="width:15px;height:15px"><use href="#i-book"/></svg></span>
+              <div class="capname"><div class="captop"><b>Obsidian</b><span class="state" id="obsState">未连接</span></div><span id="obsDesc">选一个 Vault：搜索、双链、读笔记</span></div>
+              <button class="conn" data-connect="obs">选择 Vault</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="capafter" id="capPreview" data-dsh="0" data-obs="0">
+          <h4>连上之后，岛里多出什么</h4>
+          <div class="afterhint">下面这一条会跟着左边的「连接」变。</div>
+          <div class="pretabs">
+            <span class="pt on">Aster</span>
+            <span class="pt"><svg class="ic"><use href="#i-cal"/></svg></span>
+            <span class="pt new" data-need="obs">知识</span>
+            <span class="pt new" data-need="dsh">会话</span>
+            <span class="pt new" data-need="dsh">¥88.88</span>
+            <span class="pt" style="margin-left:auto"><svg class="ic"><use href="#i-sliders"/></svg></span>
+          </div>
+          <div class="precompact">
+            <span>09:41 周五</span>
+            <span class="pcsp"></span>
+            <span class="pcr" data-need="dsh">Work 1/2</span>
+            <span class="pcr" data-need="dsh">¥88.88</span>
+            <span data-need="none">晴 18°</span>
+          </div>
+          <ul class="prelist" id="preList"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="statuslegend">
+      <div class="stleg"><b><i></i>未连接</b><span>首页、导航完全不出现。只在「设置 → 功能」留一行「连接」。</span></div>
+      <div class="stleg"><b><i></i>已连接</b><span>正常出现；设置里可以断开、可以管理。</span></div>
+      <div class="stleg"><b><i></i>暂时断了</b><span>位置还在，写一句「暂时连不上 · 重试」。不变成一张空白卡片。</span></div>
+    </div>
+  </section>
+
+  <!-- ================= 03 每台 Mac ================= -->
+  <section class="pane" id="pane-macs">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">03 · 每台 Mac</div>
+        <h2>有刘海贴刘海，<br>没刘海放下面</h2>
+        <p class="copy">有刘海的 Mac，就是现在这样：贴着刘海。没刘海、外接屏，落到菜单栏下面，居中一条，不挡菜单项。</p>
+        <p class="copy">在哪块屏用，就在哪块屏出现。屏幕多宽都按实际的算，不写死 13 寸。</p>
+        <p class="micro">现在是 arm64 单架构、ad-hoc 签名，安装脚本还是写死这台电脑的目录——出了这台 Air，别人装不上，也会被系统拦。这是「每个人都能用」得先过的一关。</p>
+      </aside>
+
+      <div>
+        <div class="macgrid">
+          <div class="maccard">
+            <div class="screenmock">
+              <div class="mb"><b>Aster</b><span>文件</span><span>编辑</span><span>显示</span><div class="sp"><span>周三 12月18日</span><span>14:32</span></div></div>
+              <div class="notchmock"><span>14:32</span><i>晴 18°</i></div>
+              <div class="screennote">有刘海 · 贴住刘海，和现在一样</div>
+            </div>
+            <div class="captions"><b>有刘海的 MacBook</b><span>贴住，不动</span></div>
+          </div>
+
+          <div class="maccard">
+            <div class="screenmock">
+              <div class="mb"><b>Aster</b><span>文件</span><span>编辑</span><span>显示</span><div class="sp"><span>周三 12月18日</span><span>14:32</span></div></div>
+              <div class="measureline"></div>
+              <div class="pillmock"><span>14:32 · 周五</span><b>晴 18°</b></div>
+              <div class="screennote">无刘海 · 菜单栏下方居中（菜单栏 6px 以下）</div>
+            </div>
+            <div class="captions"><b>没刘海 / 外接屏</b><span>菜单栏下面，不盖菜单项</span></div>
+          </div>
+        </div>
+
+        <table class="difftable">
+          <thead><tr><th></th><th>现在</th><th>改成</th></tr></thead>
+          <tbody>
+            <tr><td>有刘海的 Mac</td><td>贴着刘海</td><td class="gn">不动</td></tr>
+            <tr><td>没刘海 / 外接屏</td><td class="yl">按 179×32 猜，画在菜单栏正中</td><td class="gn">落到菜单栏下方居中，不挡菜单项</td></tr>
+            <tr><td>多屏</td><td class="yl">只看主屏</td><td class="gn">在哪块屏用，就在哪块屏出现</td></tr>
+            <tr><td>芯片</td><td class="yl">只有 M 系列（arm64）</td><td class="gn">M + Intel 同一个安装包</td></tr>
+            <tr><td>安装</td><td class="yl">只认这台电脑的脚本；系统会拦未签名的包</td><td class="gn">签名 + 公证的 .dmg，拖进 Applications 就能开</td></tr>
+            <tr><td>系统</td><td>macOS 14 起</td><td class="gn">不动</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 要你拍板 ================= -->
+  <section class="pane" id="pane-decide">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">04 · 要你拍板</div>
+        <h2>改逻辑，<br>不改手感</h2>
+        <p class="copy">界面、动效、已经做好的功能，全部不动。只动它背后那套「谁都能用」的顺序和开关。</p>
+        <p class="micro">下面两个选择我各放了一个建议。你定了，我才动 Aster 本体。</p>
+      </aside>
+
+      <div>
+        <div class="dont">
+          <div class="dontcard"><h3>这一轮改</h3><p>引导的 4 步 · 没连就不出现的导航 · 「设置 → 功能」 · 没刘海和外接屏的位置 · 多屏 · Intel 安装包 · 签名和公证</p></div>
+          <div class="dontcard keep"><h3>这一轮不动</h3><p>现在的深色紫玻璃 · 展开收起的动效 · 已经做好的日历、天气、番茄钟、待办、系统状态、DSH 会话、知识搜索</p></div>
+        </div>
+
+        <div class="question" data-q="platform">
+          <h3>① 「每一台电脑」到哪一步？</h3>
+          <p class="qsub">Aster 现在是 Swift + WKWebView，日历、提醒、定位都长在 macOS 上。</p>
+          <div class="opts">
+            <button class="opt on" data-val="mac"><b>先做 Mac 全系<span class="rec">建议</span></b><span>有刘海、没刘海、外接屏、Intel + M。逻辑和界面都不用重写。</span></button>
+            <button class="opt" data-val="win"><b>这一版就上 Windows</b><span>壳要换一整套，日历 / 提醒 / 定位也要重接。工作量多一个量级。</span></button>
+          </div>
+          <p class="qnote" data-answer="platform">按「先做 Mac 全系」的话，这一轮就能改完。</p>
+        </div>
+
+        <div class="question" data-q="mira">
+          <h3>② Mira 要不要离开 DSH？</h3>
+          <p class="qsub">现在的 Mira 排日程，其实是 DSH 的会话。没装 DSH 的普通人，连这个 AI 也用不到。</p>
+          <div class="opts three">
+            <button class="opt on" data-val="stay"><b>先留在 DSH<span class="rec">建议</span></b><span>第一版先给普通人本地能力；有 DSH 的人照样用 Mira。</span></button>
+            <button class="opt" data-val="key"><b>接自己的 API Key</b><span>不用装 DSH；要用的人自己去填 Key。</span></button>
+            <button class="opt" data-val="own"><b>Aster 自带 AI</b><span>最像完整产品，但要有账号、额度和服务器。</span></button>
+          </div>
+          <p class="qnote" data-answer="mira">按「先留在 DSH」的话，这一轮不碰 AI 接入。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Aster · 人人版 · 逻辑预览 · 2026-12-18</span>
+    <span>这是预览稿，还没改 Aster 本体。方向定了再动代码。</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var $ = function(s,r){ return (r||document).querySelector(s); };
+  var $$ = function(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); };
+
+  /* ---------- 页签 ---------- */
+  function showPane(name){
+    $$('.pnav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-pane')===name); });
+    $$('.pane').forEach(function(p){ p.classList.toggle('on', p.id==='pane-'+name); });
+  }
+  $$('.pnav button').forEach(function(b){ b.addEventListener('click', function(){ showPane(b.getAttribute('data-pane')); }); });
+
+  /* ---------- 01 首次打开 ---------- */
+  var wants = ['sched','weather'];
+  var wantInfo = {
+    sched:{name:'日程与提醒', desc:'今天的安排、待办和到点提醒', icon:'i-cal'},
+    weather:{name:'天气', desc:'所在城市的天气和温度', icon:'i-cloud'},
+    status:{name:'电脑状态', desc:'CPU、内存、网速、磁盘', icon:'i-cpu'},
+    focus:{name:'专注计时', desc:'一个藏在岛里的番茄钟', icon:'i-clock'}
+  };
+  var ob = { step:0, wants:new Set(wants), granted:new Set(), finished:false };
+
+  function obDots(){
+    var s='';
+    for(var i=0;i<4;i++) s += '<i class="'+(i===Math.min(ob.step,3)?'on':'')+'" title="'+['认识','选用途','给权限','好了'][i]+'"></i>';
+    return s;
+  }
+
+  function wantsList(){
+    var out=[];
+    ob.wants.forEach(function(k){ if(wantInfo[k]) out.push(k); });
+    return out;
+  }
+
+  function renderOb(){
+    var body=$('#obBody'), foot=$('#obFoot'), dots=$('#obDots'), skip=$('#obSkip');
+    if(!body) return;
+    dots.innerHTML=obDots();
+    skip.hidden = ob.finished || ob.step===3;
+    $$('#obFlow li').forEach(function(li){
+      var i=Number(li.getAttribute('data-obflow'));
+      li.classList.toggle('on', !ob.finished && i===ob.step);
+      li.classList.toggle('done', ob.finished || i<ob.step);
+    });
+
+    if(ob.finished){
+      body.innerHTML =
+        '<div class="obcenter">'+
+          '<div class="obmini"><span>14:32　周五</span><i>晴 18°</i></div>'+
+          '<h3>好了，Aster 在屏幕最上面了</h3>'+
+          '<p class="obsub">把鼠标停上去，就会展开。以后都能在「设置 → 功能」里改。</p>'+
+          '<div class="obtags"><span>不用注册</span><span>数据只在这台 Mac</span></div>'+
+        '</div>';
+      foot.innerHTML = '<button class="btn ghost" data-ob="reset">再走一遍</button><button class="btn primary" data-goto="cap">看看「功能与连接」→</button>';
+      return;
+    }
+
+    if(ob.step===0){
+      body.innerHTML =
+        '<div class="obcenter">'+
+          '<div class="oborb"></div>'+
+          '<h3>你好，我是 Aster</h3>'+
+          '<p class="obsub">我在屏幕最上面。今天有什么事、天气怎么样、电脑还顺不顺——<br>看一眼就知道，不用再打开别的窗口。</p>'+
+          '<div class="obtags"><span>不用注册</span><span>不装 DSH 也能用</span><span>数据只在这台 Mac</span></div>'+
+        '</div>';
+      foot.innerHTML = '<button class="btn primary" data-ob="next">开始设置</button>';
+    } else if(ob.step===1){
+      var cards='';
+      ['sched','weather','status','focus'].forEach(function(k){
+        var on=ob.wants.has(k), w=wantInfo[k];
+        cards += '<button class="want'+(on?' on':'')+'" data-want="'+k+'" aria-pressed="'+on+'">'+
+          '<span class="wtop"><svg class="ic"><use href="#'+w.icon+'"/></svg><span class="wmark">'+(on?'✓':'')+'</span></span>'+
+          '<b>'+w.name+'</b><span class="wdesc">'+w.desc+'</span></button>';
+      });
+      body.innerHTML =
+        '<h3>你想先用它做什么？</h3>'+
+        '<p class="obsub">点你想要的，可以多选。没选的，以后在「设置 → 功能」里也能打开。</p>'+
+        '<div class="wantgrid">'+cards+'</div>'+
+        '<p class="obtip">下一步，只请求你勾选的权限。</p>';
+      foot.innerHTML = '<button class="btn ghost" data-ob="back">上一步</button><button class="btn primary" data-ob="next">下一步</button>';
+    } else if(ob.step===2){
+      var html='';
+      if(ob.wants.has('sched')){
+        var g=ob.granted.has('sched');
+        html += '<div class="perm'+(g?' ok':'')+'"><span class="pic"><svg class="ic"><use href="#i-cal"/></svg></span>'+
+          '<div class="ptxt"><b>日历与提醒事项</b><span>读今天的日程，把确认过的计划写回去</span></div>'+
+          '<button class="permbtn" data-permit="sched">'+(g?'已允许 ✓':'允许')+'</button></div>';
+      }
+      if(ob.wants.has('weather')){
+        var g2=ob.granted.has('loc');
+        html += '<div class="perm'+(g2?' ok':'')+'"><span class="pic"><svg class="ic"><use href="#i-cloud"/></svg></span>'+
+          '<div class="ptxt"><b>定位</b><span>只用来查天气。不授权也行，可以手动填城市</span></div>'+
+          '<button class="permbtn" data-permit="loc">'+(g2?'已允许 ✓':'允许')+'</button></div>';
+      }
+      if(ob.wants.has('status') || ob.wants.has('focus')){
+        html += '<div class="perm ok"><span class="pic"><svg class="ic"><use href="#i-cpu"/></svg></span>'+
+          '<div class="ptxt"><b>电脑状态 · 专注计时</b><span>不需要权限，装上就能用</span></div>'+
+          '<em class="auto">✓ 无需授权</em></div>';
+      }
+      if(!html){
+        html = '<div class="obnone">你没勾任何要权限的东西。没关系，<br>下一步直接进入 Aster，想加功能随时回「设置 → 功能」。</div>';
+      }
+      body.innerHTML =
+        '<h3>只请求你选的权限</h3>'+
+        '<p class="obsub">都只在这台 Mac 上用，不上传。</p>'+
+        html+
+        (html.indexOf('permbtn')>-1 ? '<p class="obtip">这是预览，点「允许」不会真的弹窗。</p>' : '');
+      foot.innerHTML = '<button class="btn ghost" data-ob="back">上一步</button><button class="btn primary" data-ob="next">下一步</button>';
+    } else if(ob.step===3){
+      var chosen=wantsList(), list='';
+      chosen.forEach(function(k){ list += '<span>✓ '+wantInfo[k].name+'</span>'; });
+      body.innerHTML =
+        '<div class="obcenter">'+
+          '<div class="oborb sm"></div>'+
+          '<h3>好了，现在这些能用</h3>'+
+          (list ? '<div class="obdone-list">'+list+'</div>' : '<p class="obsub">你还没选功能。Aster 就安静地待在屏幕最上面。</p>')+
+          '<p class="obsub">没选的没消失：<button class="linkin" data-goto="cap" style="color:var(--accent3);text-decoration:underline;text-underline-offset:2px">设置 → 功能</button> 里随时打开。</p>'+
+          '<p class="obtip">不用账号。随时可以从菜单栏的 Aster 里退出。</p>'+
+        '</div>';
+      foot.innerHTML = '<button class="btn ghost" data-ob="back">上一步</button><button class="btn primary" data-ob="next">开始用 Aster</button>';
+    }
+  }
+
+  document.addEventListener('click', function(e){
+    var t=e.target;
+    var nb=t.closest ? t.closest('[data-ob]') : null;
+    if(nb){
+      var a=nb.getAttribute('data-ob');
+      if(a==='next'){ if(ob.step<3){ ob.step++; } else { ob.finished=true; } renderOb(); }
+      else if(a==='back'){ if(ob.finished){ ob.finished=false; } else if(ob.step>0){ ob.step--; } renderOb(); }
+      else if(a==='reset'){ ob.step=0; ob.finished=false; ob.granted=new Set(); renderOb(); }
+      return;
+    }
+    var wb=t.closest ? t.closest('[data-want]') : null;
+    if(wb){
+      var k=wb.getAttribute('data-want');
+      if(ob.wants.has(k)) ob.wants.delete(k); else ob.wants.add(k);
+      renderOb(); return;
+    }
+    var pb=t.closest ? t.closest('[data-permit]') : null;
+    if(pb){ ob.granted.add(pb.getAttribute('data-permit')); renderOb(); return; }
+    var gb=t.closest ? t.closest('[data-goto]') : null;
+    if(gb){ showPane(gb.getAttribute('data-goto')); window.scrollTo({top:0,behavior:'smooth'}); return; }
+    if(t.id==='obSkip'){ ob.finished=true; renderOb(); return; }
+  });
+  renderOb();
+
+  /* ---------- 02 功能与连接 ---------- */
+  var connected = {dsh:false, obs:false};
+
+  function renderCap(){
+    var pv=$('#capPreview');
+    pv.setAttribute('data-dsh', connected.dsh ? '1' : '0');
+    pv.setAttribute('data-obs', connected.obs ? '1' : '0');
+
+    var dshRow=$('#rowDsh'), obsRow=$('#rowObs');
+    dshRow.classList.toggle('connected', connected.dsh);
+    obsRow.classList.toggle('connected', connected.obs);
+    $('#dshState').textContent = connected.dsh ? '已连接' : '未连接';
+    $('#obsState').textContent = connected.obs ? '已连接 · 128 篇' : '未连接';
+    $('#dshDesc').textContent = connected.dsh ? '会话、工作区、余额、待确认、Mira 排日程' : '会话、工作区、余额、待确认、Mira 排日程';
+    $('#obsDesc').textContent = connected.obs ? '我的知识库 · 128 篇笔记' : '选一个 Vault：搜索、双链、读笔记';
+    dshRow.querySelector('.conn').textContent = connected.dsh ? '断开' : '连接';
+    obsRow.querySelector('.conn').textContent = connected.obs ? '断开' : '选择 Vault';
+
+    $$('[data-need]', pv).forEach(function(el){
+      var need=el.getAttribute('data-need');
+      el.hidden = need!=='none' && !connected[need];
+    });
+    $$('.prelist li').forEach(function(li){ li.remove(); });
+    var list=$('#preList'), html='';
+    if(connected.dsh){
+      html += '<li>多了「会话」标签：能看正在跑的 DSH 对话</li>';
+      html += '<li>余额和「Work 1/2」工作区，回到紧凑岛</li>';
+      html += '<li>Mira 可以排日程了</li>';
+    } else {
+      html += '<li class="off">没有「会话」，没有余额，没有工作区分数</li>';
+      html += '<li class="off">没有 Mira：排日程不在这一版</li>';
+    }
+    if(connected.obs){
+      html += '<li>多了「知识」标签：搜 128 篇笔记</li>';
+    } else {
+      html += '<li class="off">没有「知识」：不出现空的搜索框</li>';
+    }
+    if(connected.dsh && connected.obs) html = '<li>四个标签都齐了：首页 · 日程 · 知识 · 会话</li>' + html;
+    list.innerHTML=html;
+  }
+
+  document.addEventListener('click', function(e){
+    var b=e.target.closest ? e.target.closest('[data-connect]') : null;
+    if(!b) return;
+    var k=b.getAttribute('data-connect');
+    connected[k]=!connected[k];
+    renderCap();
+  });
+  renderCap();
+
+  /* ---------- 04 拍板选项 ---------- */
+  $$('.question').forEach(function(q){
+    $$('.opt',q).forEach(function(opt){
+      opt.addEventListener('click', function(){
+        $$('.opt',q).forEach(function(o){ o.classList.remove('on'); });
+        opt.classList.add('on');
+        var ans=q.querySelector('[data-answer]');
+        if(ans){
+          ans.textContent = q.getAttribute('data-q')==='platform'
+            ? (opt.getAttribute('data-val')==='mac' ? '按「先做 Mac 全系」的话，这一轮就能改完。' : '那就得连壳一起重做。这会是一个新工程，不只是改逻辑。')
+            : (opt.getAttribute('data-val')==='stay' ? '按「先留在 DSH」的话，这一轮不碰 AI 接入。' : opt.getAttribute('data-val')==='key' ? '那就多做一页「AI 接入」：填自己的 Key，存在钥匙串里。' : '那要加账号、额度和计费，不是一个这一轮能收尾的量。');
+        }
+      });
+    });
+  });
+
+  try{ var h=location.hash.slice(1); if(h && document.getElementById('pane-'+h)) showPane(h); }catch(err){}
+})();
+</script>
+</body>
+</html>

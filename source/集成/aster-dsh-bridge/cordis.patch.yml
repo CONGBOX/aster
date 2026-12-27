@@ -1,0 +1,3 @@
+- insert:
+    - id: aster-dsh-bridge
+      name: '@local/aster-dsh-bridge'

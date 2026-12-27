@@ -1,0 +1,11 @@
+# 旧文件、自检记录、每次编译的日志，不上传
+_to_delete/
+编译日志.txt
+核对*
+# 安装包放在 GitHub 的 Releases 里，不放进代码
+*.dmg
+.DS_Store
+# 万一放了密钥
+.env
+*.key
+*.p12

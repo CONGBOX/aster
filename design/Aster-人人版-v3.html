@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aster · 人人版 v3</title>
+<style>
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html{scroll-behavior:smooth}
+  :root{
+    --bg:#07060c;--text:#f7f4ff;
+    --dim:rgba(245,242,255,.6);--dim2:rgba(245,242,255,.36);
+    --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.05);
+    --accent:#a78bfa;--accent2:#7c3aed;--accent3:#c4b5fd;
+    --mint:#34d399;--amber:#fbbf24;--rose:#fb7185;
+    --mono:"SF Mono",ui-monospace,Menlo,monospace;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1000px 600px at 12% -6%, rgba(76,50,144,.5), transparent 62%),
+      radial-gradient(800px 520px at 96% 2%, rgba(28,64,120,.28), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Helvetica Neue",sans-serif;
+    line-height:1.5;min-height:100vh;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  button:focus-visible{outline:2px solid var(--accent3);outline-offset:2px}
+  input,select{font:inherit}
+  [hidden]{display:none!important}
+  .ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 34px}
+  code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.07);border-radius:4px;padding:1px 5px}
+  a{color:var(--accent3)}
+
+  /* ===== 顶部 ===== */
+  .hero{padding:56px 0 34px}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:end}
+  .kicker{font-size:12px;letter-spacing:.16em;color:var(--accent3);font-weight:600;text-transform:uppercase}
+  .kicker i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);margin-right:8px;vertical-align:1px}
+  h1{font-size:56px;line-height:1.1;letter-spacing:-.035em;font-weight:650;margin:16px 0 0}
+  h1 em{font-style:normal;color:var(--accent3)}
+  .hero-lead{font-size:16px;line-height:1.85;color:var(--dim);margin:18px 0 0;max-width:580px}
+  .hero-lead b{color:var(--text);font-weight:600}
+  .hero-list{display:grid;gap:6px}
+  .hl{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px solid var(--line2);font-size:12px}
+  .hl:first-child{border-top:0}
+  .hl .n{font-family:var(--mono);font-size:10px;color:var(--accent3);flex:none}
+  .hl b{font-weight:600;white-space:nowrap}
+  .hl span{color:var(--dim2);font-size:11.5px}
+
+  /* ===== 页签 ===== */
+  .pnav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:sticky;top:0;z-index:40;padding:14px 0;background:linear-gradient(180deg,rgba(7,6,12,.96) 76%,rgba(7,6,12,0));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .pnav button{display:block;text-align:left;border:1px solid var(--line);border-radius:14px;padding:12px 13px 13px;background:rgba(255,255,255,.022);transition:background .18s,border-color .18s}
+  .pnav button:hover{background:rgba(255,255,255,.05)}
+  .pnav button .n{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim2)}
+  .pnav button b{display:block;font-size:13.5px;font-weight:600;margin-top:2px}
+  .pnav button span{display:block;font-size:10.5px;color:var(--dim2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pnav button.on{border-color:rgba(167,139,250,.55);background:linear-gradient(180deg,rgba(124,58,237,.24),rgba(124,58,237,.08))}
+  .pnav button.on .n{color:var(--accent3)}
+
+  /* ===== 面板通用 ===== */
+  .pane{display:none;padding:30px 0 24px;min-height:620px}
+  .pane.on{display:block;animation:panein .25s ease both}
+  @keyframes panein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .split{display:grid;grid-template-columns:310px minmax(0,1fr);gap:36px;align-items:start}
+  .eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent3);font-weight:600;text-transform:uppercase}
+  aside h2{font-size:29px;line-height:1.25;letter-spacing:-.02em;font-weight:640;margin:10px 0 12px}
+  aside .copy{font-size:14px;line-height:1.85;color:var(--dim);margin:0 0 15px}
+  aside .copy b{color:var(--text);font-weight:600}
+  .micro{font-size:11.5px;line-height:1.7;color:var(--dim2);margin-top:14px}
+  .checklist{list-style:none;margin:18px 0 0;padding:0}
+  .checklist li{display:flex;gap:9px;padding:8px 0;border-top:1px solid var(--line2);font-size:12px;line-height:1.55;color:var(--dim)}
+  .checklist li:first-child{border-top:0}
+  .checklist li:before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:6px}
+  .checklist li b{color:var(--text);font-weight:550}
+
+  /* ===== 01 设置窗口 ===== */
+  .setwin{border:1px solid var(--line);border-radius:20px;overflow:hidden;background:linear-gradient(180deg,rgba(24,19,42,.85),rgba(10,8,18,.95));box-shadow:0 30px 80px rgba(0,0,0,.25)}
+  .setbar{height:38px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid var(--line2);font-size:11px;color:var(--dim2)}
+  .setbar .traffic{display:flex;gap:5px}
+  .setbar .traffic i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.18)}
+  .setbar .traffic i:nth-child(1){background:#ff5f57}.setbar .traffic i:nth-child(2){background:#febc2e}.setbar .traffic i:nth-child(3){background:#28c840}
+  .setbar b{color:var(--dim);font-weight:500;font-size:11px}
+  .setbody{display:grid;grid-template-columns:184px minmax(0,1fr);min-height:570px}
+  .setnav{border-right:1px solid var(--line2);padding:12px 8px;display:flex;flex-direction:column;gap:2px}
+  .setnav button{text-align:left;font-size:12px;color:var(--dim);padding:8px 11px;border-radius:8px;display:block;width:100%}
+  .setnav button:hover{background:rgba(255,255,255,.04)}
+  .setnav button.on{background:rgba(124,58,237,.3);color:#fff}
+  .setcontent{padding:18px 22px 22px;min-width:0}
+  .sc-head{margin-bottom:10px}
+  .sc-head .eyebrow{font-size:10px}
+  .sc-head h3{font-size:22px;font-weight:620;letter-spacing:-.01em;margin:2px 0 3px}
+  .sc-head p{margin:0;font-size:11.5px;color:var(--dim2);line-height:1.65}
+  .setrow2{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid var(--line2);padding:11px 0}
+  .srlabel b{display:block;font-size:12.5px;font-weight:600}
+  .srlabel span{display:block;font-size:10.5px;line-height:1.55;color:var(--dim2);margin-top:1px}
+  .seg{display:flex;gap:2px;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:8px;padding:2px;flex:none}
+  .seg button{font-size:10.5px;padding:4px 9px;border-radius:6px;color:var(--dim2);white-space:nowrap}
+  .seg button.on{background:rgba(124,58,237,.5);color:#fff}
+  .sliderwrap{display:flex;align-items:center;gap:10px;flex:none}
+  input[type=range]{accent-color:var(--accent);width:150px}
+  .sliderwrap output{font-family:var(--mono);font-size:10.5px;color:var(--accent3);min-width:48px;text-align:right}
+  .notchstage{position:relative;height:138px;border-radius:13px;border:1px solid var(--line2);overflow:hidden;background:radial-gradient(400px 150px at 50% 0%, rgba(92,67,169,.25), transparent 70%), #0c0a14;margin:10px 0}
+  .nsbar{height:27px;display:flex;align-items:center;gap:10px;padding:0 11px;font-size:9px;color:rgba(255,255,255,.45)}
+  .nsbar b{color:#fff;font-weight:600;font-size:9.5px}
+  .nsbar .nsr{margin-left:auto}
+  .nnotch{position:absolute;top:0;left:50%;transform:translateX(-50%);height:27px;border-radius:0 0 12px 12px;background:#000;display:flex;align-items:center;justify-content:space-between;padding:0 12px;font-size:8.5px;color:#fff;transition:width .15s}
+  .nnotch i{font-style:normal;color:rgba(255,255,255,.65)}
+  .nsnote{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:10px;color:var(--dim2);white-space:nowrap}
+  .setnote{font-size:10.5px;line-height:1.65;color:var(--dim2);margin-top:12px;border-left:2px solid rgba(167,139,250,.35);padding-left:9px}
+  .setsel{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:8px;color:var(--text);font-size:11px;padding:6px 9px;outline:0}
+  .aistatus{display:flex;flex-direction:column;gap:6px}
+  .aist{display:flex;align-items:center;gap:9px;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;background:rgba(255,255,255,.022)}
+  .aist .dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2);flex:none}
+  .aist .dot.on{background:var(--mint);box-shadow:0 0 8px rgba(52,211,153,.6)}
+  .aist b{font-size:12px;font-weight:600;min-width:76px}
+  .aist span{font-size:10.5px;color:var(--dim2);flex:1}
+  .aist em{font-style:normal;font-size:9.5px;color:var(--accent3);border:1px solid rgba(167,139,250,.3);border-radius:99px;padding:1px 7px}
+  .aist .lnk{font-size:10.5px;color:var(--accent3);text-decoration:underline;text-underline-offset:2px}
+  .taskmodel{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+  .tmrow{display:flex;align-items:center;gap:10px}
+  .tmrow b{font-size:11.5px;font-weight:500;width:116px}
+  .tmrow select{flex:1;background:rgba(0,0,0,.25);border:1px solid var(--line2);border-radius:8px;color:var(--dim);font-size:11px;padding:5px 7px;outline:0}
+  .pluggrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+  .plug{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:10px;padding:9px 11px;background:rgba(255,255,255,.022);font-size:11.5px}
+  .plug span{flex:1;color:var(--dim)}
+  .switch{flex:none;width:30px;height:17px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;transition:background .16s}
+  .switch:after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:transform .16s}
+  .switch.on{background:var(--accent)}
+  .switch.on:after{transform:translateX(13px)}
+  .lightpreview{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .lp{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim)}
+  .lp .ld{width:7px;height:7px;border-radius:50%;flex:none;background:rgba(255,255,255,.2)}
+  .lp .ld.p{background:var(--accent);box-shadow:0 0 9px var(--accent);animation:breathe 2s infinite}
+  .lp .ld.a{background:var(--amber);box-shadow:0 0 9px var(--amber)}
+  .lp .ld.g{background:var(--mint);box-shadow:0 0 9px var(--mint)}
+  .lp .ld.r{background:var(--rose);box-shadow:0 0 9px var(--rose)}
+  @keyframes breathe{0%,100%{opacity:.45}50%{opacity:1}}
+  .radio4{display:flex;gap:4px;flex-wrap:wrap}
+  .radio4 button{font-size:10.5px;border:1px solid var(--line2);border-radius:7px;padding:4px 9px;color:var(--dim2)}
+  .radio4 button.on{border-color:rgba(167,139,250,.5);background:rgba(124,58,237,.25);color:#fff}
+  .goto{font-size:11px;color:var(--accent3);text-decoration:underline;text-underline-offset:2px}
+
+  /* ===== 02 知识库 ===== */
+  .srcgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .srccard{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.022)}
+  .srccard .sch{display:flex;align-items:center;gap:6px;font-size:12px}
+  .srccard .sch b{font-weight:600}
+  .srccard .sch em{font-style:normal;font-size:9.5px;color:var(--dim2);margin-left:auto}
+  .srccard code{display:block;font-size:9.5px;color:var(--dim2);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;padding:0}
+  .srccard .scmeta{font-size:10px;color:var(--dim2);margin-top:3px}
+  .sdot{width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 7px rgba(52,211,153,.55);flex:none}
+  .sdot.off{background:rgba(255,255,255,.2);box-shadow:none}
+  .srccard.off{opacity:.7}
+  .searchbar{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:13px;background:rgba(0,0,0,.28);padding:0 14px}
+  .searchbar input{flex:1;height:43px;background:none;border:0;outline:0;color:var(--text);font-size:13px}
+  .searchbar input::placeholder{color:var(--dim2)}
+  .sugg{display:flex;align-items:center;gap:6px;margin:8px 0 0;font-size:10.5px;color:var(--dim2);flex-wrap:wrap}
+  .sq{border:1px solid var(--line2);border-radius:99px;padding:2px 10px;font-size:10.5px;color:var(--dim)}
+  .sq:hover{background:rgba(255,255,255,.05)}
+  .krs{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .kr{border:1px solid var(--line2);border-radius:12px;padding:10px 13px;background:rgba(255,255,255,.022)}
+  .krmeta{display:flex;gap:8px;font-size:9.5px;color:var(--dim2);margin-bottom:4px;align-items:center;flex-wrap:wrap}
+  .ksrc{color:var(--accent3);border:1px solid rgba(167,139,250,.3);border-radius:99px;padding:1px 7px;font-size:9.5px}
+  .kr b{font-size:13px;font-weight:600;line-height:1.45}
+  .kr p{margin:4px 0 7px;font-size:11.5px;line-height:1.65;color:var(--dim)}
+  .kr mark{background:rgba(167,139,250,.25);color:#fff;border-radius:3px;padding:0 2px}
+  .krfoot{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;color:var(--dim2)}
+  .krfoot code{background:none;padding:0;font-size:9.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .krfoot .kropen{color:var(--accent3);flex:none}
+  .kcount{font-size:10px;color:var(--dim2);margin-top:6px}
+  .knowfoot{font-size:10px;color:var(--dim2);line-height:1.65;margin-top:12px}
+
+  /* ===== 03 亮灯 ===== */
+  .lightgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+  .lightcard{border:1px solid var(--line);border-radius:16px;padding:13px 15px;background:rgba(255,255,255,.022)}
+  .lightcard h4{margin:0 0 10px;font-size:11px;font-weight:600;letter-spacing:.08em;color:var(--dim2)}
+  .lisland{display:inline-flex;align-items:center;gap:8px;background:#020106;border:1px solid var(--line2);border-radius:99px;padding:7px 14px;font-size:11px;color:rgba(255,255,255,.9);flex-wrap:wrap}
+  .lisland .lm{display:inline-flex;align-items:center;gap:4px;color:var(--accent3);font-weight:600}
+  .lisland .lc{font-family:var(--mono);font-size:10px;color:var(--dim)}
+  .lisland .ls{font-family:var(--mono);font-size:10px;color:var(--dim2)}
+  .lisland .lamp{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:breathe 1.6s infinite}
+  .lisland.amber{border-color:rgba(251,191,36,.55);box-shadow:0 0 22px rgba(251,191,36,.16);color:var(--amber)}
+  .lisland.amber .lamp{background:var(--amber);box-shadow:0 0 10px var(--amber);animation:none}
+  .lisland.green{border-color:rgba(52,211,153,.5);box-shadow:0 0 22px rgba(52,211,153,.12);color:var(--mint)}
+  .lisland.green .lamp{background:var(--mint);box-shadow:0 0 10px var(--mint);animation:none}
+  .lisland.red{border-color:rgba(251,113,133,.55);box-shadow:0 0 22px rgba(251,113,133,.14);color:var(--rose)}
+  .lisland.red .lamp{background:var(--rose);box-shadow:0 0 10px var(--rose);animation:none}
+  .lightcard p{margin:9px 0 0;font-size:10.5px;line-height:1.65;color:var(--dim2)}
+  .lightcard p b{color:var(--dim);font-weight:500}
+  .lightfoot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .lfp{border:1px solid var(--line2);border-radius:12px;padding:11px 13px;background:rgba(255,255,255,.02);font-size:11px;line-height:1.65;color:var(--dim2)}
+  .lfp b{display:block;color:var(--dim);font-size:11.5px;font-weight:600;margin-bottom:3px}
+  .lfp code{font-size:10px}
+
+  /* ===== 04 用量 ===== */
+  .umeasure{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:11px}
+  .um{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:rgba(255,255,255,.022)}
+  .um b{display:block;font-size:12px;font-weight:600}
+  .um span{display:block;font-size:10px;line-height:1.6;color:var(--dim2);margin-top:2px}
+  .utable{width:100%;border-collapse:collapse;font-size:10.5px;line-height:1.55}
+  .utable th{text-align:left;font-weight:500;font-size:9.5px;letter-spacing:.05em;color:var(--dim2);padding:6px 8px;border-bottom:1px solid var(--line)}
+  .utable td{padding:7px 8px;border-bottom:1px solid var(--line2);vertical-align:top;color:var(--dim)}
+  .utable td:first-child{color:var(--text);font-weight:550;width:24%}
+  .utable td:nth-child(2){width:30%}
+  .ustate{display:inline-block;font-size:9px;border:1px solid var(--line);border-radius:99px;padding:0 6px;white-space:nowrap;color:var(--dim2)}
+  .ustate.yes{color:var(--mint);border-color:rgba(52,211,153,.35)}
+  .ustate.part{color:var(--amber);border-color:rgba(251,191,36,.32)}
+  .ustate.no{color:var(--dim2)}
+  .usagenote{font-size:10px;line-height:1.65;color:var(--dim2);margin-top:10px}
+  .srcs{font-size:9.5px;line-height:1.8;color:var(--dim2);margin-top:10px;border-top:1px solid var(--line2);padding-top:9px}
+  .srcs a{color:var(--dim);text-decoration:underline;text-underline-offset:2px}
+  .uchips{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .uchip{display:flex;align-items:center;gap:7px;border:1px solid var(--line2);border-radius:99px;padding:5px 12px;background:rgba(0,0,0,.2);font-size:10.5px;color:var(--dim)}
+  .uchip b{font-family:var(--mono);font-size:10px;color:var(--accent3);font-weight:500}
+  .uchip i{font-style:normal;font-size:9.5px;color:var(--dim2)}
+  .uchip.na i{color:var(--amber)}
+
+  /* ===== 05 图标 ===== */
+  .iconwrap2{display:flex;flex-direction:column;gap:14px}
+  .animstage{display:grid;grid-template-columns:340px minmax(0,1fr);gap:26px;align-items:center;border:1px solid var(--line);border-radius:22px;padding:20px 24px;
+    background:radial-gradient(480px 300px at 22% 50%, rgba(92,57,184,.27), transparent 70%), rgba(255,255,255,.02)}
+  #mobiusCanvas{width:336px;height:336px;display:block;filter:drop-shadow(0 20px 55px rgba(70,38,150,.35))}
+  .animmeta h3{font-size:24px;font-weight:620;letter-spacing:-.01em;margin:0 0 6px}
+  .animmeta p{font-size:12.5px;line-height:1.8;color:var(--dim);margin:0 0 10px}
+  .animmeta .arow{display:flex;gap:8px;flex-wrap:wrap}
+  .animmeta .arow span{font-size:10.5px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--dim2)}
+  .motionlist{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .motion{border:1px solid var(--line2);border-radius:12px;padding:11px 13px;background:rgba(255,255,255,.02);font-size:11px;line-height:1.65;color:var(--dim2)}
+  .motion b{display:block;color:var(--dim);font-size:11.5px;font-weight:600;margin-bottom:2px}
+  .animctrl{display:flex;align-items:center;gap:8px;margin-top:4px}
+  .animctrl button{font-size:10.5px;border:1px solid var(--line2);border-radius:7px;padding:4px 9px;color:var(--dim2)}
+  .animctrl button.on{border-color:rgba(167,139,250,.5);background:rgba(124,58,237,.25);color:#fff}
+
+  .foot{margin-top:44px;border-top:1px solid var(--line2);padding:18px 0 46px;font-size:11.5px;color:var(--dim2);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+
+  @media (max-width:980px){
+    .hero-grid{grid-template-columns:1fr;gap:26px}
+    h1{font-size:42px}
+    .pnav{grid-template-columns:1fr 1fr}
+    .split{grid-template-columns:1fr;gap:24px}
+    .setbody{grid-template-columns:1fr}
+    .setnav{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line2);padding:8px}
+    .setnav button{width:auto;white-space:nowrap}
+    .pluggrid,.lightgrid,.lightfoot,.srcgrid,.umeasure,.motionlist{grid-template-columns:1fr}
+    .animstage{grid-template-columns:1fr;justify-items:center;text-align:center}
+    #mobiusCanvas{width:280px;height:280px}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker"><i></i>Aster · 人人版 v3 · 2026-12-18</div>
+        <h1>把「每个人」<br>这几关补上。</h1>
+        <p class="hero-lead">设置按人重做；知识库连上电脑里<b>所有 AI 的本地记录</b>；谁在干活，岛上亮谁的名；用量按各家的真实接口来；图标真的<b>动起来</b>。</p>
+      </div>
+      <div class="hero-list">
+        <div class="hl"><span class="n">01</span><b>设置 · 重做</b><span>刘海 / AI / 模型 / 插件 / 用量</span></div>
+        <div class="hl"><span class="n">02</span><b>知识库 · 本地 AI 文件</b><span>所有 AI 会话和文件，能被搜到</span></div>
+        <div class="hl"><span class="n">03</span><b>亮灯 · 谁在干活</b><span>模型名、数量、待确认 / 完成 / 报错</span></div>
+        <div class="hl"><span class="n">04</span><b>用量 · 查过各家了</b><span>包月能看到多少，说清楚</span></div>
+        <div class="hl"><span class="n">05</span><b>图标 · 真的会动</b><span>3D 莫比乌斯环，一直在转</span></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="pnav" aria-label="v3 预览页签">
+    <button class="on" data-pane="set"><span class="n">01</span><b>设置 · 重做</b><span>屏幕 · 刘海 · 模型 · 插件 · 余额</span></button>
+    <button data-pane="know"><span class="n">02</span><b>知识库 · 本地 AI 文件</b><span>所有 AI 的本地记录，都能搜</span></button>
+    <button data-pane="light"><span class="n">03</span><b>亮灯 · 谁在干活</b><span>模型名 · 数量 · 待确认 / 完成 / 报错</span></button>
+    <button data-pane="usage"><span class="n">04</span><b>用量 · 各家真实情况</b><span>包月能拿到多少，查清楚了</span></button>
+    <button data-pane="icon"><span class="n">05</span><b>图标 · 动起来</b><span>3D 莫比乌斯环，一直在转</span></button>
+  </nav>
+
+  <!-- ================= 01 设置 ================= -->
+  <section class="pane on" id="pane-set">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">01 · 设置重做</div>
+        <h2>每个人不一样，<br>所以全放进设置。</h2>
+        <p class="copy">改刘海、接 AI、挑模型、开插件、显示余额——原来只有这台电脑懂的，现在每个人都能自己调。</p>
+        <ul class="checklist">
+          <li><span><b>屏幕</b> 有没有刘海（自动认）、宽度能手拉、没刘海 / 外接屏也能放。</span></li>
+          <li><span><b>AI 与模型</b> 哪家已接入、Key 在不在、每件事用哪个模型。</span></li>
+          <li><span><b>主界面插件</b> 天气、日历、待办、番茄钟、状态、知识、用量。</span></li>
+          <li><span><b>用量与余额</b> 要不要显示、显示什么、多久刷一次。</span></li>
+          <li><span><b>亮灯与通知</b> 运行中 / 待确认 / 已完成 / 报错，灯怎么亮。</span></li>
+          <li><span><b>别的</b> 登录启动、快捷键、语言、主题、权限、更新、隐私。</span></li>
+        </ul>
+        <p class="micro">左边 7 栏、右边是这页内容——下面是能点的。</p>
+      </aside>
+
+      <div>
+        <div class="setwin">
+          <div class="setbar">
+            <div class="traffic"><i></i><i></i><i></i></div><b>设置</b><span style="margin-left:auto">Aster 2.0</span>
+          </div>
+          <div class="setbody">
+            <div class="setnav" id="setnav">
+              <button class="on" data-set="screen">屏幕与刘海</button>
+              <button data-set="ai">AI 与模型</button>
+              <button data-set="main">主界面与插件</button>
+              <button data-set="usage">用量与余额</button>
+              <button data-set="light">亮灯与通知</button>
+              <button data-set="general">通用</button>
+              <button data-set="privacy">数据与隐私</button>
+            </div>
+            <div class="setcontent" id="setcontent"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= 02 知识库 ================= -->
+  <section class="pane" id="pane-know">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">02 · 知识库</div>
+        <h2>不是新笔记文件夹。<br>是所有 AI 在本机的记录，能被搜到。</h2>
+        <p class="copy">上一版理解错了：知识库不是再造一个「收件箱」让你往里写。它应该连着 <b>Claude Code、Codex、DSH、Cursor、Gemini CLI</b> 在这台 Mac 上留下的会话和文件，全部搜得到。</p>
+        <p class="copy">只读、只在本机。扫哪里你点头才扫；索引随时能重建、清空。</p>
+        <p class="micro">点来源看它扫哪儿；下面可以真的搜一下。</p>
+      </aside>
+
+      <div>
+        <div class="srcgrid">
+          <div class="srccard"><div class="sch"><span class="sdot"></span><b>Claude Code</b><em>已连</em></div><code>~/.claude/projects/**/*.jsonl</code><div class="scmeta">1 个会话 · 3.7 MB · 对话 / 工具调用 / 结果</div></div>
+          <div class="srccard"><div class="sch"><span class="sdot"></span><b>DSH</b><em>已连</em></div><code>~/.dsh/sessions/**</code><div class="scmeta">5 个工作区 · 63 MB · session.v4.jsonl.zstd</div></div>
+          <div class="srccard off"><div class="sch"><span class="sdot off"></span><b>Codex</b><em>待命</em></div><code>~/.codex/sessions/**/rollout-*.jsonl</code><div class="scmeta">这台还没用过 · 有了就自动认</div></div>
+          <div class="srccard off"><div class="sch"><span class="sdot off"></span><b>Cursor</b><em>待命</em></div><code>~/Library/Application Support/Cursor/…/state.vscdb</code><div class="scmeta">没装 · 聊天存在 SQLite 里，装了就认</div></div>
+          <div class="srccard off"><div class="sch"><span class="sdot off"></span><b>Gemini CLI</b><em>待命</em></div><code>~/.gemini/tmp/*/chats/</code><div class="scmeta">没装 · 有 chats 就认</div></div>
+          <div class="srccard"><div class="sch"><span class="sdot"></span><b>工作文件夹</b><em>你加的</em></div><code>~/Documents/deepseek-harness/Work</code><div class="scmeta">自己添的文件夹 · 只读 · 可随时拿掉</div></div>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+          <button class="goto" id="addFolder">＋ 加一个文件夹</button>
+          <span style="font-size:10px;color:var(--dim2)">没装的来源不显示内容；没本地记录的桌面版（ChatGPT 网页版等）不硬接。</span>
+        </div>
+
+        <div class="searchbar" style="margin-top:14px">
+          <span style="color:var(--dim2)">⌕</span>
+          <input id="knowSearch" value="采访" placeholder="搜：一个题目 / 一个文件名 / 一句话">
+          <span style="font-size:10px;color:var(--dim2)">本机全文索引</span>
+        </div>
+        <div class="sugg">
+          试试：
+          <button class="sq" data-q="采访">采访</button>
+          <button class="sq" data-q="余额">余额</button>
+          <button class="sq" data-q="提词器">提词器</button>
+          <button class="sq" data-q="权限">权限</button>
+          <button class="sq" data-q="亮灯">亮灯</button>
+        </div>
+        <div class="krs" id="knowResults"></div>
+        <div class="kcount" id="knowCount"></div>
+        <div class="knowfoot">命中的几段连同出处一起交给 AI，不是把整个硬盘发给模型。索引存在 ~/Library/Application Support/Aster/index（本机），原文只读不搬走。<span style="color:var(--accent3)">［重建索引］［清空］</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 亮灯 ================= -->
+  <section class="pane" id="pane-light">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">03 · 亮灯</div>
+        <h2>谁在干活，<br>岛上一眼看得见。</h2>
+        <p class="copy">接上桌面端的 Claude Code、Codex、DSH：状态一走，灯就亮。<b>哪个模型在工作，就出现哪个模型。</b></p>
+        <p class="copy">数量还是老规矩：<b>该模型正在跑的 / 全部正在跑的</b>。没人跑的模型不出现。</p>
+        <ul class="checklist">
+          <li><span><b>正在进行</b> 紫色呼吸灯</span></li>
+          <li><span><b>待确认</b> 黄灯 · 常亮到点掉</span></li>
+          <li><span><b>已完成</b> 绿灯 · 3 秒收起</span></li>
+          <li><span><b>报错</b> 红灯 · 常亮，点开看</span></li>
+        </ul>
+        <p class="micro">以前是 DSH 工作区的分；现在换成模型的分，算法不换。</p>
+      </aside>
+
+      <div>
+        <div class="lightgrid">
+          <div class="lightcard">
+            <h4>正在进行</h4>
+            <div class="lisland">
+              <span class="lamp"></span>
+              <span class="lm">✳ Claude</span><span class="lc">1/2</span>
+              <span class="lm" style="color:#93c5fd">◆ Codex</span><span class="lc">1/2</span>
+            </div>
+            <p>谁在干活就露谁的名。里面有 2 个请求在跑：Claude 1 个，Codex 1 个。灯是紫色的，慢慢呼吸。</p>
+          </div>
+
+          <div class="lightcard">
+            <h4>待确认</h4>
+            <div class="lisland amber">
+              <span class="lamp"></span><span>Claude · 待确认</span><span class="ls">点开处理 →</span>
+            </div>
+            <p>黄灯常亮，直到你点掉。原来常驻的内容先收起来；<b>不计数，也不能被别的灯盖掉。</b></p>
+          </div>
+
+          <div class="lightcard">
+            <h4>已完成</h4>
+            <div class="lisland green">
+              <span class="lamp"></span><span>Codex · 已完成</span>
+            </div>
+            <p>绿灯亮 3 秒，自己收起。之后回到原来的紧凑岛。</p>
+          </div>
+
+          <div class="lightcard">
+            <h4>报错</h4>
+            <div class="lisland red">
+              <span class="lamp"></span><span>Claude · 出错了</span><span class="ls">点开看 →</span>
+            </div>
+            <p>红灯常亮，点开看原因；再点一下才收。不会假装「已完成」。</p>
+          </div>
+        </div>
+
+        <div class="lightfoot">
+          <div class="lfp"><b>模型名从哪来？</b>Claude Code / Codex 的 hook 里有 <code>model</code> 字段，还有开始 / 等待确认 / 结束的事件。DSH 走原来那个桥。没 hook 的就读本地会话；再读不到，就写「读不到模型」，不猜。</div>
+          <div class="lfp"><b>数量怎么算？</b>分子 = 这个模型正在跑的请求数，分母 = 所有模型正在跑的请求总数。没有正在跑的模型隐藏。<br>待确认、已完成、报错另计，不搅进这个分数。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 用量 ================= -->
+  <section class="pane" id="pane-usage">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">04 · 用量</div>
+        <h2>包月没有 API，<br>也想有数——我查了各家。</h2>
+        <p class="copy">先说结论：<b>没有一家的接口能通吃</b>。订阅窗口、API 余额、按 token 的估算，是三种不同的数。能拿的接；拿不到就给入口；<b>不造数字</b>。</p>
+        <p class="micro">下面这张表是今天查的结果，来源在最底下。不是拍脑袋。</p>
+      </aside>
+
+      <div>
+        <div class="umeasure">
+          <div class="um"><b>余额</b><span>账户里还剩多少钱。DeepSeek 这种有官方余额接口。</span></div>
+          <div class="um"><b>窗口用量</b><span>订阅套餐的 5 小时 / 周窗口，已用 % + 重置时间。Claude Code、Codex 能从本机读到。</span></div>
+          <div class="um"><b>本月估算</b><span>API 每次响应带的 token × 价目表。标「估算」，不等于账单。</span></div>
+        </div>
+
+        <table class="utable">
+          <thead><tr><th>你在用什么</th><th>能拿到什么</th><th>怎么拿</th><th>Aster 里</th></tr></thead>
+          <tbody>
+            <tr><td>Claude Code · Pro / Max / Ultra 订阅</td><td>5 小时 / 周窗口已用 %、重置时间</td><td>官方状态栏 JSON 的 <code>rate_limits.five_hour</code>、<code>seven_day</code>（订阅才有）</td><td><span class="ustate yes">能自动</span></td></tr>
+            <tr><td>Codex CLI / Codex 应用 · ChatGPT 套餐</td><td>速率窗口已用 %、重置时间、credits</td><td>官方 app-server <code>account/rateLimits/read</code>；<code>/status</code> 也能看</td><td><span class="ustate yes">能自动</span></td></tr>
+            <tr><td>ChatGPT 个人订阅</td><td>剩余额度、用量历史</td><td>只在「设置 → 用量」网页；个人版没有公开的用量 API</td><td><span class="ustate no">只给入口</span></td></tr>
+            <tr><td>Claude 个人订阅（网页 / 桌面）</td><td>订阅用量</td><td>claude.ai → Settings → Usage</td><td><span class="ustate no">只给入口</span></td></tr>
+            <tr><td>OpenAI API</td><td>token / 请求 / 花费</td><td>Organization Admin API（要管理员 Key）</td><td><span class="ustate part">有管理员 Key 才自动</span></td></tr>
+            <tr><td>Anthropic API</td><td>token / 花费</td><td>Admin API（Console 组织 / Enterprise；个人 Console 建不了 Admin Key）</td><td><span class="ustate part">有组织权限才自动</span></td></tr>
+            <tr><td>DeepSeek API</td><td>账户余额（含赠送）；每次 usage</td><td>官方 <code>GET /user/balance</code>；总用量没接口，本地累计</td><td><span class="ustate yes">余额能</span></td></tr>
+            <tr><td>Gemini API</td><td>每次响应的 usageMetadata（token）</td><td>响应里自带；没有个人总用量接口</td><td><span class="ustate part">本地累计估算</span></td></tr>
+            <tr><td>Gemini CLI</td><td>当前会话 token、限额</td><td><code>/stats model</code></td><td><span class="ustate part">会话级</span></td></tr>
+            <tr><td>Cursor · 个人</td><td>本周期用量</td><td>官方 Admin API 只有 Teams / Enterprise；个人版没有</td><td><span class="ustate no">只给入口</span></td></tr>
+            <tr><td>OpenRouter</td><td>当前 Key 的用量 / 限额；账户 credits</td><td><code>GET /api/v1/key</code>、<code>GET /api/v1/credits</code></td><td><span class="ustate yes">能自动</span></td></tr>
+            <tr><td>GitHub Copilot</td><td>组织 / 企业级 usage metrics</td><td>企业级 API；个人只在设置里看</td><td><span class="ustate no">组织才有</span></td></tr>
+          </tbody>
+        </table>
+
+        <div class="usagenote">
+          所以岛上那个「¥88.88」不能当所有人的余额。新的「用量」组件：<b>DeepSeek 显示余额</b>；<b>Claude Code / Codex 显示窗口 % + 重置时间</b>；<b>OpenAI API 有 Admin Key 才显示花费</b>；<b>拿不到的写「打开用量页 ↗」</b>；设置里能整个关掉。<br>
+          订阅窗口不是钱；API 的 token 估算不是账单；写清楚了，才不会被当成余额。
+        </div>
+
+        <div class="uchips">
+          <div class="uchip"><span>Claude</span><b>5h 23%</b><i>周 41%</i></div>
+          <div class="uchip"><span>Codex</span><b>周 12%</b></div>
+          <div class="uchip"><span>DeepSeek</span><b>¥23.40</b></div>
+          <div class="uchip na"><span>ChatGPT 订阅</span><i>打开用量页 ↗</i></div>
+          <div class="uchip na"><span>Cursor</span><i>打开用量页 ↗</i></div>
+        </div>
+
+        <div class="srcs">
+          来源：
+          <a href="https://code.claude.com/docs/zh-CN/statusline">Claude Code 状态栏字段</a> ·
+          <a href="https://code.claude.com/docs/zh-CN/costs">Claude Code 用量与费用</a> ·
+          <a href="https://learn.chatgpt.com/docs/app-server">Codex app-server（account/rateLimits）</a> ·
+          <a href="https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan">OpenAI：ChatGPT 套餐与 Codex 的用量</a> ·
+          <a href="https://help.openai.com/en/articles/10478918-reviewing-api-usage-and-costs">OpenAI API 用量 / 花费</a> ·
+          <a href="https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api">Claude 用量与成本 API</a> ·
+          <a href="https://api-docs.deepseek.com/api/get-user-balance">DeepSeek 余额</a> ·
+          <a href="https://cursor.com/docs/account/teams/admin-api">Cursor Admin API</a> ·
+          <a href="https://openrouter.ai/docs/api_reference/limits">OpenRouter limits</a> ·
+          <a href="https://geminicli.com/docs/resources/quota-and-pricing">Gemini CLI 配额</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 05 图标 ================= -->
+  <section class="pane" id="pane-icon">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">05 · 图标</div>
+        <h2>这次不是一张图。<br>它真的在动。</h2>
+        <p class="copy">一条有厚度的 3D 莫比乌斯带，绕着自己慢慢转。受光面亮、背光面暗——明暗对比把翻折的地方分得很清楚。一圈 12 秒，接得上，没有断点。</p>
+        <p class="copy">Dock、引导第一屏、菜单栏小标、跑任务时的小标，都用这一条会动的环。</p>
+        <ul class="checklist">
+          <li><span><b>空闲也慢慢转</b> 不是只在加载时才转一下。</span></li>
+          <li><span><b>工作时转得快一点</b> 灯亮起来，环也带劲。</span></li>
+          <li><span><b>不喜欢可以关</b> 设置 → 通用 → 图标动效：一直转 / 只在工作时 / 关。</span></li>
+        </ul>
+      </aside>
+
+      <div class="iconwrap2">
+        <div class="animstage">
+          <canvas id="mobiusCanvas" width="672" height="672" aria-label="会动的 Aster 莫比乌斯环图标"></canvas>
+          <div class="animmeta">
+            <h3>活的莫比乌斯环</h3>
+            <p>不是旋转一张静态图片：整条带子翻过来、转过去，明暗跟着变。它是 3D 算出来的，每一帧都不一样。</p>
+            <div class="arow"><span>3D 渲染</span><span>约 12 秒一圈</span><span>无缝循环</span><span>明暗对比</span></div>
+            <div class="animctrl">
+              <button class="on" id="animPlay">动着</button>
+              <button id="animPause">停一下</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="motionlist">
+          <div class="motion"><b>一圈 12 秒</b>绕自己的中心，慢慢转。不会让人分心。</div>
+          <div class="motion"><b>明暗更清楚</b>受光面亮，背光面暗；没有会跑的高光，只有这条带子自己在转。</div>
+          <div class="motion"><b>工作加速</b>有模型在跑，转得快一倍，灯也亮起来。</div>
+          <div class="motion"><b>省电</b>不在屏幕上就停；「减少动态效果」的系统设置也听。</div>
+        </div>
+
+        <div class="lfp">
+          <b>在哪些地方会动</b>
+          Dock 图标（静止时也在转）· 引导第一屏的 Aster 标记 · 菜单栏的小标 · 跑任务时的工作小标 · 设置 → 关于。图标本体还是 1024 的深紫玻璃底，只是这次不摆拍了。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Aster · 人人版 v3 · 2026-12-18</span>
+    <span>预览稿，没改 Aster 本体 · <a href="Aster-人人版-v2.html">上一版 v2 →</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  /* ---------- 页签 ---------- */
+  function showPane(name){
+    $$('.pnav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-pane')===name); });
+    $$('.pane').forEach(function(p){ p.classList.toggle('on', p.id==='pane-'+name); });
+  }
+  $$('.pnav button').forEach(function(b){ b.addEventListener('click', function(){ showPane(b.getAttribute('data-pane')); }); });
+
+  /* ---------- 01 设置 ---------- */
+  var SET={
+    screen: ''+
+'<div class="sc-head"><div class="eyebrow">屏幕与刘海</div><h3>先认这台屏幕</h3><p>认不对没关系，自己改一下。</p></div>'+
+'<div class="setrow2"><div class="srlabel"><b>有没有刘海</b><span>就是摄像头那一条。先自动认。</span></div><div class="seg" id="notchSeg"><button data-v="auto" class="on">自动</button><button data-v="yes">有</button><button data-v="no">没有</button></div></div>'+
+'<div class="setrow2"><div class="srlabel"><b>刘海宽度</b><span>拖一下，岛跟着变宽变窄。</span></div><div class="sliderwrap"><input type="range" id="notchRange" min="110" max="280" value="179" aria-label="刘海宽度"><output id="notchOut">179 px</output></div></div>'+
+'<div class="notchstage"><div class="nsbar"><span>●</span><b>Aster</b><span>文件</span><span>编辑</span><span class="nsr">周三 12月18日 14:32</span></div><div class="nnotch" id="nNotch"><span>14:32</span><i>晴 18°</i></div><div class="nsnote" id="nsnote">有刘海 · 贴着它</div></div>'+
+'<div class="setrow2"><div class="srlabel"><b>放在哪</b><span>没刘海、外接屏一样有位置。</span></div><div class="seg"><button class="on">贴住刘海</button><button>菜单栏下方</button><button>浮动</button></div></div>'+
+'<div class="setrow2"><div class="srlabel"><b>多屏</b><span>在哪块屏用，就在哪块屏出现。</span></div><select class="setsel"><option>跟着正在用的屏</option><option>只在主屏</option></select></div>'+
+'<div class="setnote">选了「没有刘海」：自动改用菜单栏下面那条，居中，不压状态栏。屏幕多宽都按实际算，不写死 13 寸。</div>',
+
+    ai: ''+
+'<div class="sc-head"><div class="eyebrow">AI 与模型</div><h3>接了哪家，每件事用哪个</h3><p>没接的不在首页和导航里占位；接上就自动亮。</p></div>'+
+'<div class="aistatus">'+
+'<div class="aist"><span class="dot on"></span><b>Anthropic</b><span>已接入 · Claude 订阅</span><em>本机登录</em><button class="lnk">管理</button></div>'+
+'<div class="aist"><span class="dot on"></span><b>DeepSeek</b><span>已接入 · API Key</span><em>钥匙串</em><button class="lnk">管理</button></div>'+
+'<div class="aist"><span class="dot on"></span><b>OpenRouter</b><span>已接入 · API Key</span><em>钥匙串</em><button class="lnk">管理</button></div>'+
+'<div class="aist"><span class="dot"></span><b>OpenAI</b><span>没接</span><button class="lnk">接入</button></div>'+
+'</div>'+
+'<div class="taskmodel">'+
+'<div class="tmrow"><b>排日程 Mira</b><select><option>Claude Sonnet（订阅）</option><option>DeepSeek Chat（API）</option></select></div>'+
+'<div class="tmrow"><b>知识库问答</b><select><option>Claude Sonnet（订阅）</option><option>DeepSeek Chat（API）</option></select></div>'+
+'<div class="tmrow"><b>自动归类</b><select><option>DeepSeek Chat（API）</option><option>Claude Haiku（订阅）</option></select></div>'+
+'<div class="tmrow"><b>全局默认</b><select><option>Claude Sonnet（订阅）</option><option>DeepSeek Chat（API）</option></select></div>'+
+'</div>'+
+'<div class="setnote">接入状态一眼能看：绿点 = 已接入，灰点 = 没接。同一张表里，订阅和 API Key 都能选。<br>「每件事用哪个模型」是逐个任务选的，不是全局一刀切。</div>',
+
+    main: ''+
+'<div class="sc-head"><div class="eyebrow">主界面与插件</div><h3>只留你想要的</h3><p>关掉的插件，不在首页和导航里占位置。</p></div>'+
+'<div class="pluggrid">'+
+'<div class="plug"><span>时钟</span><button class="switch on"></button></div>'+
+'<div class="plug"><span>天气</span><button class="switch on"></button></div>'+
+'<div class="plug"><span>日历 + 待办</span><button class="switch on"></button></div>'+
+'<div class="plug"><span>番茄钟</span><button class="switch on"></button></div>'+
+'<div class="plug"><span>电脑状态</span><button class="switch on"></button></div>'+
+'<div class="plug"><span>工作亮灯</span><button class="switch on"></button></div>'+
+'<div class="plug"><span>用量 / 余额</span><button class="switch"></button></div>'+
+'<div class="plug"><span>知识库搜索</span><button class="switch on"></button></div>'+
+'</div>'+
+'<div class="setrow2"><div class="srlabel"><b>标签栏</b><span>要哪几个入口，点着开。</span></div><div class="seg"><button class="on">首页</button><button class="on">日程</button><button class="on">知识库</button><button>会话</button></div></div>'+
+'<div class="setrow2"><div class="srlabel"><b>紧凑岛显示</b><span>鼠标没展开时，那一条里放什么。</span></div><div class="seg"><button class="on">日期</button><button class="on">模型</button><button>数量</button><button>余额</button></div></div>'+
+'<div class="setnote">首页的插件、导航的标签、紧凑岛里显示的字段，都从这里开关。以后新出的插件也归这里——一个插件中心。</div>',
+
+    usage: ''+
+'<div class="sc-head"><div class="eyebrow">用量与余额</div><h3>显示什么，你定</h3><p>有的服务商没有数字，只给链接。</p></div>'+
+'<div class="setrow2" style="border-top:0"><div class="srlabel"><b>在岛上显示用量</b><span>默认关。你自己打开才有那一条。</span></div><button class="switch"></button></div>'+
+'<div class="setrow2"><div class="srlabel"><b>显示什么</b><span>窗口 % 是订阅的，余额是 API 的钱。</span></div><div class="radio4"><button class="on">窗口 %</button><button>余额</button><button>都显示</button><button>不显示</button></div></div>'+
+'<div class="setrow2"><div class="srlabel"><b>刷新</b><span>拿不到就别一直转圈。</span></div><select class="setsel"><option>每 5 分钟</option><option>实时</option><option>手动</option></select></div>'+
+'<div class="setrow2"><div class="srlabel"><b>本地 token 估算</b><span>按响应里的 usage × 价目表，只作参考。</span></div><button class="switch on"></button></div>'+
+'<div class="setrow2"><div class="srlabel"><b>数据源</b><span>哪几家给出什么数字。</span></div><button class="goto" data-goto="usage">看调研 →</button></div>'+
+'<div class="setnote">DeepSeek 看余额（/user/balance）。Claude Code、Codex 看窗口 % 和重置时间。OpenAI API 要 Admin Key 才有花费。拿不到的写「打开用量页 ↗」，不编一个再划掉。</div>',
+
+    light: ''+
+'<div class="sc-head"><div class="eyebrow">亮灯与通知</div><h3>灯怎么亮，你来定</h3><p>灯的颜色、停留时间、亮哪些应用。</p></div>'+
+'<div class="lightpreview">'+
+'<div class="lp"><span class="ld p"></span><b style="width:62px;font-weight:500">运行中</b><span>紫色呼吸 · 一直在</span></div>'+
+'<div class="lp"><span class="ld a"></span><b style="width:62px;font-weight:500">待确认</b><span>黄色常亮 · 直到你点掉</span></div>'+
+'<div class="lp"><span class="ld g"></span><b style="width:62px;font-weight:500">已完成</b><span>绿色 · 3 秒自己收</span></div>'+
+'<div class="lp"><span class="ld r"></span><b style="width:62px;font-weight:500">报错</b><span>红色常亮 · 点开看原因</span></div>'+
+'</div>'+
+'<div class="setrow2"><div class="srlabel"><b>亮灯时显示模型名</b><span>谁在干活就亮谁：Claude、Codex……</span></div><button class="switch on"></button></div>'+
+'<div class="setrow2"><div class="srlabel"><b>完成弹窗</b><span>绿灯停多久。</span></div><select class="setsel"><option>3 秒</option><option>5 秒</option><option>一直</option></select></div>'+
+'<div class="setrow2"><div class="srlabel"><b>提示音</b><span>嘟嘟一声，可关。</span></div><button class="switch"></button></div>'+
+'<div class="setrow2"><div class="srlabel"><b>参与亮灯的应用</b><span>接上谁，谁就亮。</span></div><div class="seg"><button class="on">Claude Code</button><button class="on">Codex</button><button class="on">DSH</button></div></div>'+
+'<div class="setnote">数量还是老规矩：分子 = 这个模型正在跑的，分母 = 全部正在跑的；没在跑的模型不出现。弹窗出来时，原来的常驻内容先收。</div>',
+
+    general: ''+
+'<div class="sc-head"><div class="eyebrow">通用</div><h3>剩下来的日常</h3><p>一次设好，以后不用管。</p></div>'+
+'<div class="setrow2" style="border-top:0"><div class="srlabel"><b>登录时启动</b><span>打开 Mac 就在屏幕上面。</span></div><button class="switch on"></button></div>'+
+'<div class="setrow2"><div class="srlabel"><b>语言</b></div><select class="setsel"><option>简体中文</option><option>English</option></select></div>'+
+'<div class="setrow2"><div class="srlabel"><b>主题</b></div><select class="setsel"><option>跟随系统</option><option>深色</option><option>浅色</option></select></div>'+
+'<div class="setrow2"><div class="srlabel"><b>图标动效</b><span>那条莫比乌斯环什么时候转。</span></div><select class="setsel"><option>一直转</option><option>只在工作时</option><option>关</option></select></div>'+
+'<div class="setrow2"><div class="srlabel"><b>快捷键</b><span>呼出 / 收起。</span></div><span><code>⌥ Space</code></span></div>'+
+'<div class="setrow2"><div class="srlabel"><b>自动检查更新</b><span>安静地更新，不弹窗。</span></div><button class="switch on"></button></div>'+
+'<div class="setnote">权限、快捷键、外观、更新——每个人都要用到的，都在这一页；不再散落在各个角落。</div>',
+
+    privacy: ''+
+'<div class="sc-head"><div class="eyebrow">数据与隐私</div><h3>只在这台 Mac</h3><p>原文只读、不搬走；索引本机；AI 请求直接去你选的服务商。</p></div>'+
+'<div class="setrow2" style="border-top:0"><div class="srlabel"><b>知识库索引</b><span>~/Library/Application Support/Aster/index</span></div><span class="goto">重建</span></div>'+
+'<div class="setrow2"><div class="srlabel"><b>清空索引</b><span>不会动你的原文、会话文件。</span></div><span class="goto">清空</span></div>'+
+'<div class="setrow2"><div class="srlabel"><b>扫描来源</b><span>3 个已连 · 2 个待命 · 1 个你加的文件夹</span></div><span class="goto">管理 →</span></div>'+
+'<div class="setrow2"><div class="srlabel"><b>权限状态</b><span>日历 ✓ · 提醒 ✓ · 定位 ✓ · 辅助功能 —</span></div><span class="goto">查看 →</span></div>'+
+'<div class="setrow2"><div class="srlabel"><b>AI 请求</b><span>从你的 Mac 直接发到你选的服务商；Aster 不经手。</span></div></div>'+
+'<div class="setnote">不上传任何本地记录到 Aster；Aster 没有账号服务器。索引只用来在这台 Mac 上搜。</div>'
+  };
+
+  var currentSet='screen';
+  function showSet(name){
+    currentSet=name;
+    $$('#setnav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-set')===name); });
+    $('#setcontent').innerHTML=SET[name]||'';
+  }
+  $('#setnav').addEventListener('click', function(e){
+    var b=e.target.closest?e.target.closest('[data-set]'):null;
+    if(b) showSet(b.getAttribute('data-set'));
+  });
+  $('#setcontent').addEventListener('click', function(e){
+    var seg=e.target.closest ? e.target.closest('.seg button') : null;
+    if(seg){
+      $$('.seg button', seg.parentNode).forEach(function(x){ x.classList.remove('on'); });
+      seg.classList.add('on');
+      if(seg.parentNode.id==='notchSeg'){
+        var n=document.querySelector('#nNotch'), note=document.querySelector('#nsnote');
+        if(seg.getAttribute('data-v')==='no'){ if(n) n.style.display='none'; if(note) note.textContent='没有刘海 · 菜单栏下方居中'; }
+        else { if(n){ n.style.display='flex'; } if(note) note.textContent='有刘海 · 贴着它'; }
+      }
+      return;
+    }
+    var sw=e.target.closest ? e.target.closest('.switch') : null;
+    if(sw){ sw.classList.toggle('on'); return; }
+    var rb=e.target.closest ? e.target.closest('.radio4 button') : null;
+    if(rb){ $$('.radio4 button', rb.parentNode).forEach(function(x){ x.classList.remove('on'); }); rb.classList.add('on'); return; }
+    var go=e.target.closest ? e.target.closest('[data-goto]') : null;
+    if(go){ showPane(go.getAttribute('data-goto')); window.scrollTo({top:0,behavior:'smooth'}); return; }
+  });
+  $('#setcontent').addEventListener('input', function(e){
+    if(e.target && e.target.id==='notchRange'){
+      var v=e.target.value;
+      var out=document.querySelector('#notchOut'); if(out) out.textContent=v+' px';
+      var n=document.querySelector('#nNotch'); if(n) n.style.width=v+'px';
+    }
+  });
+  showSet('screen');
+
+  /* ---------- 02 知识库搜索 ---------- */
+  var KR=[
+    {src:'Claude Code', model:'claude-sonnet-4-6', date:'12-16', title:'活动策划 · 电话采访的六个问题', snip:'……问活动是怎么开始的、最难的是哪一次……提前一周打电话，录半小时。', keys:'采访 活动 策划 电话 问题', path:'~/.claude/projects/…/session.jsonl'},
+    {src:'DSH', model:'deepseek-v4.1', date:'12-18', title:'Aster 余额不该只读 ~/.dsh 的凭证', snip:'……按服务商适配：订阅读窗口用量，API 读余额，拿不到就给入口；不能编一个数。', keys:'余额 用量 订阅 api dsh aster 凭证', path:'~/.dsh/sessions/…/session.v4.jsonl.zstd'},
+    {src:'Codex', model:'gpt-5.4-codex', date:'12-15', title:'提词器 · 滚动速度和字号', snip:'……按语速 270 字/分滚，字号 34，左侧批注宽度 220……', keys:'提词器 滚动 字号 语速', path:'~/.codex/sessions/2026/12/15/rollout-…jsonl'},
+    {src:'工作文件', model:'—', date:'12-14', title:'README · Aster 权限说明', snip:'……需要日历、提醒事项、定位；重新签名后权限会重置，用 update-page 不重签……', keys:'权限 日历 提醒 定位 签名 readme aster', path:'~/Documents/deepseek-harness/Work/README.md'},
+    {src:'Claude Code', model:'claude-sonnet-4-6', date:'12-12', title:'Agent 上下文压缩的取舍', snip:'……摘要要留下决定和没做完的事，不留下寒暄……', keys:'上下文 压缩 agent context', path:'~/.claude/projects/…/session.jsonl'},
+    {src:'DSH', model:'deepseek-v4.1', date:'12-18', title:'亮灯：工作请求按模型分组', snip:'……分子是该模型正在跑的，分母是全部正在跑的；没在跑的模型隐藏……', keys:'亮灯 工作 请求 模型 数量', path:'~/.dsh/sessions/…/session.v4.jsonl.zstd'}
+  ];
+  function hl(text,q){
+    var e=esc(text);
+    if(!q) return e;
+    try{
+      var re=new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+      return e.replace(re,function(m){return '<mark>'+m+'</mark>'});
+    }catch(err){return e}
+  }
+  function renderKnow(q){
+    q=String(q||'').trim();
+    var ql=q.toLowerCase();
+    var arr=q ? KR.filter(function(x){return (x.title+' '+x.snip+' '+x.keys+' '+x.src+' '+x.model).toLowerCase().indexOf(ql)>-1;}) : KR.slice(0,4);
+    var box=$('#knowResults'), cnt=$('#knowCount');
+    if(!box) return;
+    if(!arr.length){
+      box.innerHTML='<div class="kr"><b>没搜到。</b><p>换个词试试：采访 / 余额 / 提词器 / 权限 / 亮灯。</p></div>';
+      cnt.textContent='0 条';
+      return;
+    }
+    box.innerHTML=arr.map(function(x){
+      return '<div class="kr"><div class="krmeta"><span class="ksrc">'+esc(x.src)+'</span><span>'+esc(x.model)+'</span><span>'+esc(x.date)+'</span></div>'+
+        '<b>'+hl(x.title,q)+'</b><p>'+hl(x.snip,q)+'</p>'+
+        '<div class="krfoot"><code>'+esc(x.path)+'</code><span class="kropen">打开原文 →</span></div></div>';
+    }).join('');
+    var srcs={}; arr.forEach(function(x){srcs[x.src]=1});
+    cnt.textContent='找到 '+arr.length+' 条 · 来自 '+Object.keys(srcs).length+' 个来源'+(q?' · “'+q+'”':'');
+  }
+  var ks=$('#knowSearch');
+  if(ks){
+    ks.addEventListener('input', function(){ renderKnow(ks.value); });
+    $$('.sq').forEach(function(b){ b.addEventListener('click', function(){ ks.value=b.getAttribute('data-q'); renderKnow(ks.value); ks.focus(); }); });
+    renderKnow(ks.value);
+  }
+
+  try{ var h=location.hash.slice(1); if(h && document.getElementById('pane-'+h)) showPane(h); }catch(e){}
+  window.__asterV3 = {showPane:showPane, showSet:showSet, renderKnow:renderKnow};
+})();
+
+</script>
+<script>
+(function(){
+  var cv=document.getElementById('mobiusCanvas');
+  if(!cv || !cv.getContext) return;
+  var CSS=336, DPR=2;
+  cv.width=CSS*DPR; cv.height=CSS*DPR;
+  var ctx=cv.getContext('2d');
+  ctx.scale(DPR,DPR);
+
+  var SZ=CSS, cx=SZ/2, cy=SZ/2, TAU=Math.PI*2;
+  var R=1, W=.30, N=104, M=7, TILT=.93, scale=SZ*.335;
+  var L=[-.45,-.55,.70];
+  (function(){var n=Math.sqrt(L[0]*L[0]+L[1]*L[1]+L[2]*L[2]);L=[L[0]/n,L[1]/n,L[2]/n]})();
+  var running=true, visible=false, phi=0, elapsed=0, last=0;
+  try{
+    if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) running=false;
+  }catch(e){}
+  if('IntersectionObserver' in window){
+    try{ new IntersectionObserver(function(es){ visible=es[0].isIntersecting; },{threshold:0}).observe(cv); }catch(e){}
+  }
+
+  function point3(u,v,a){
+    var rr=R+v*Math.cos(u/2);
+    var x=rr*Math.cos(u), y=rr*Math.sin(u), z=v*Math.sin(u/2);
+    var c=Math.cos(a), s=Math.sin(a);
+    var x1=x*c-y*s, y1=x*s+y*c;
+    var ct=Math.cos(TILT), st=Math.sin(TILT);
+    var y2=y1*ct-z*st;
+    var z2=y1*st+z*ct;
+    return [x1,y2,z2];
+  }
+  function colorAt(b){
+    b=Math.max(0,Math.min(1,b));
+    var a=[28,15,64], m=[160,128,248], h=[250,245,255];
+    var c,t;
+    if(b<.55){t=b/.55;c=[a[0]+(m[0]-a[0])*t,a[1]+(m[1]-a[1])*t,a[2]+(m[2]-a[2])*t];}
+    else{t=(b-.55)/.45;c=[m[0]+(h[0]-m[0])*t,m[1]+(h[1]-m[1])*t,m[2]+(h[2]-m[2])*t];}
+    return 'rgb('+(c[0]|0)+','+(c[1]|0)+','+(c[2]|0)+')';
+  }
+
+  function draw(a, el){
+    ctx.clearRect(0,0,SZ,SZ);
+    // rounded glass background
+    ctx.save();
+    ctx.beginPath(); ctx.roundRect(0,0,SZ,SZ,Math.round(SZ*.222)); ctx.clip();
+    var g=ctx.createLinearGradient(0,0,SZ,SZ);
+    g.addColorStop(0,'#1b1230'); g.addColorStop(.5,'#110b1f'); g.addColorStop(1,'#090615');
+    ctx.fillStyle=g; ctx.fillRect(0,0,SZ,SZ);
+    var rg=ctx.createRadialGradient(cx,cy,6,cx,cy,SZ*.62);
+    rg.addColorStop(0,'rgba(110,70,220,.30)'); rg.addColorStop(1,'rgba(110,70,220,0)');
+    ctx.fillStyle=rg; ctx.fillRect(0,0,SZ,SZ);
+    ctx.restore();
+
+    var quads=[];
+    var du=TAU/N, dv=2*W/M;
+    for(var i=0;i<N;i++){
+      var u0=i*du;
+      for(var j=0;j<M;j++){
+        var v0=-W+j*dv, v1=v0+dv;
+        var p00=point3(u0,v0,a), p10=point3(u0+du,v0,a), p11=point3(u0+du,v1,a), p01=point3(u0,v1,a);
+        var z=(p00[2]+p01[2]+p11[2]+p10[2])/4;
+        var e=.002;
+        var pu=point3(u0+e,(v0+v1)/2,a), pv=point3(u0,(v0+v1)/2+e,a), pc=point3(u0,(v0+v1)/2,a);
+        var A=[pu[0]-pc[0],pu[1]-pc[1],pu[2]-pc[2]];
+        var B=[pv[0]-pc[0],pv[1]-pc[1],pv[2]-pc[2]];
+        var n=[A[1]*B[2]-A[2]*B[1],A[2]*B[0]-A[0]*B[2],A[0]*B[1]-A[1]*B[0]];
+        var nl=Math.sqrt(n[0]*n[0]+n[1]*n[1]+n[2]*n[2])||1; n=[n[0]/nl,n[1]/nl,n[2]/nl];
+        var diff=Math.abs(n[0]*L[0]+n[1]*L[1]+n[2]*L[2]);
+        var b=.02+.98*Math.pow(diff,1.65);
+        quads.push({z:z,b:b,p:[[cx+p00[0]*scale,cy-p00[1]*scale],[cx+p10[0]*scale,cy-p10[1]*scale],[cx+p11[0]*scale,cy-p11[1]*scale],[cx+p01[0]*scale,cy-p01[1]*scale]]});
+      }
+    }
+    quads.sort(function(x,y){return x.z-y.z});
+    for(var k=0;k<quads.length;k++){
+      var q=quads[k];
+      ctx.fillStyle=colorAt(q.b);
+      ctx.beginPath(); ctx.moveTo(q.p[0][0],q.p[0][1]);
+      ctx.lineTo(q.p[1][0],q.p[1][1]); ctx.lineTo(q.p[2][0],q.p[2][1]); ctx.lineTo(q.p[3][0],q.p[3][1]);
+      ctx.closePath(); ctx.fill();
+    }
+    // soft inner rim
+    ctx.save(); ctx.beginPath(); ctx.roundRect(1,1,SZ-2,SZ-2,Math.round(SZ*.222)-1);
+    ctx.strokeStyle='rgba(255,255,255,.085)'; ctx.lineWidth=1.5; ctx.stroke(); ctx.restore();
+  }
+
+  function frame(now){
+    requestAnimationFrame(frame);
+    if(!visible || document.hidden) return;
+    if(now-last < 33) return;
+    var dt=Math.min(80, now-(last||now)); last=now;
+    if(running){ phi=(phi+dt*TAU/12000)%TAU; elapsed+=dt; }
+    draw(phi, elapsed);
+  }
+  requestAnimationFrame(frame);
+
+  window.__mobiusState=function(){return {visible:visible,running:running,phi:phi,elapsed:elapsed}};
+  var pb=document.getElementById('animPlay'), sb=document.getElementById('animPause');
+  if(pb&&sb){
+    pb.classList.toggle('on',running); sb.classList.toggle('on',!running);
+    pb.addEventListener('click',function(){ running=true; pb.classList.add('on'); sb.classList.remove('on'); });
+    sb.addEventListener('click',function(){ running=false; sb.classList.add('on'); pb.classList.remove('on'); });
+  }
+})();
+
+</script>
+
+</body>
+</html>

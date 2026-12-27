@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aster · 人人版 v2</title>
+<style>
+  *{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+  html{scroll-behavior:smooth}
+  :root{
+    --bg:#07060c;
+    --text:#f7f4ff;
+    --dim:rgba(245,242,255,.6);
+    --dim2:rgba(245,242,255,.36);
+    --line:rgba(255,255,255,.09);
+    --line2:rgba(255,255,255,.05);
+    --accent:#a78bfa;
+    --accent2:#7c3aed;
+    --accent3:#c4b5fd;
+    --mint:#34d399;
+    --amber:#fbbf24;
+    --rose:#fb7185;
+    --mono:"SF Mono",ui-monospace,Menlo,monospace;
+  }
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1000px 600px at 12% -6%, rgba(76,50,144,.5), transparent 62%),
+      radial-gradient(800px 520px at 96% 2%, rgba(28,64,120,.28), transparent 60%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro SC","PingFang SC","Helvetica Neue",sans-serif;
+    line-height:1.5;min-height:100vh;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+  button:focus-visible{outline:2px solid var(--accent3);outline-offset:2px}
+  [hidden]{display:none!important}
+  .ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 34px}
+  code{font-family:var(--mono);font-size:.9em;background:rgba(255,255,255,.07);border-radius:4px;padding:1px 5px}
+
+  /* ===== 顶部 ===== */
+  .hero{padding:56px 0 34px}
+  .hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:end}
+  .kicker{font-size:12px;letter-spacing:.16em;color:var(--accent3);font-weight:600;text-transform:uppercase}
+  .kicker i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent);margin-right:8px;vertical-align:1px}
+  h1{font-size:58px;line-height:1.1;letter-spacing:-.035em;font-weight:650;margin:16px 0 0}
+  h1 em{font-style:normal;color:var(--accent3)}
+  .hero-lead{font-size:16px;line-height:1.85;color:var(--dim);margin:18px 0 0;max-width:560px}
+  .hero-lead b{color:var(--text);font-weight:600}
+
+  .said{border:1px solid var(--line);border-radius:20px;padding:15px 18px;background:rgba(255,255,255,.025)}
+  .said h4{margin:0 0 8px;font-size:10.5px;font-weight:600;letter-spacing:.14em;color:var(--dim2)}
+  .srow{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--line2);font-size:12.5px;line-height:1.45}
+  .srow:first-of-type{border-top:0}
+  .srow span{flex:1;color:var(--dim)}
+  .srow i{font-style:normal;color:var(--dim2)}
+  .srow b{font-weight:600;color:var(--accent3);white-space:nowrap}
+
+  /* ===== 页签 ===== */
+  .pnav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;position:sticky;top:0;z-index:40;padding:14px 0;background:linear-gradient(180deg,rgba(7,6,12,.96) 76%,rgba(7,6,12,0));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+  .pnav button{display:block;text-align:left;border:1px solid var(--line);border-radius:14px;padding:13px 15px 14px;background:rgba(255,255,255,.022);transition:background .18s,border-color .18s}
+  .pnav button:hover{background:rgba(255,255,255,.05)}
+  .pnav button .n{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--dim2)}
+  .pnav button b{display:block;font-size:14px;font-weight:600;margin-top:2px}
+  .pnav button span{display:block;font-size:11.5px;color:var(--dim2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pnav button.on{border-color:rgba(167,139,250,.55);background:linear-gradient(180deg,rgba(124,58,237,.24),rgba(124,58,237,.08));box-shadow:0 8px 34px rgba(80,50,160,.18)}
+  .pnav button.on .n{color:var(--accent3)}
+
+  /* ===== 面板通用 ===== */
+  .pane{display:none;padding:30px 0 24px;min-height:620px}
+  .pane.on{display:block;animation:panein .25s ease both}
+  @keyframes panein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .split{display:grid;grid-template-columns:322px minmax(0,1fr);gap:40px;align-items:start}
+  .eyebrow{font-size:11px;letter-spacing:.16em;color:var(--accent3);font-weight:600;text-transform:uppercase}
+  aside h2{font-size:30px;line-height:1.25;letter-spacing:-.02em;font-weight:640;margin:10px 0 12px}
+  aside .copy{font-size:14px;line-height:1.85;color:var(--dim);margin:0 0 15px}
+  aside .copy b{color:var(--text);font-weight:600}
+  .micro{font-size:11.5px;line-height:1.7;color:var(--dim2);margin-top:14px}
+  .checklist{list-style:none;margin:20px 0 0;padding:0}
+  .checklist li{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line2)}
+  .checklist li:first-child{border-top:0}
+  .checklist li:before{content:"";flex:none;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-top:7px}
+  .checklist b{display:block;font-size:13px;font-weight:550}
+  .checklist span{display:block;font-size:11.5px;line-height:1.62;color:var(--dim2);margin-top:1px}
+
+  /* ===== 01 AI ===== */
+  .aiset{border:1px solid var(--line);border-radius:20px;padding:20px 24px 18px;background:linear-gradient(180deg,rgba(27,22,45,.75),rgba(12,10,22,.94))}
+  .aihead{display:flex;align-items:flex-end;justify-content:space-between;border-bottom:1px solid var(--line2);padding-bottom:12px}
+  .aihead .aismall{font-size:10px;letter-spacing:.12em;color:var(--dim2)}
+  .aihead h3{margin:1px 0 0;font-size:22px;font-weight:620;letter-spacing:-.01em}
+  .aihead .x{color:var(--dim2);font-size:18px}
+  .aisub{margin:12px 0 0;font-size:12px;color:var(--dim2);line-height:1.65}
+  .aibody{padding-top:4px}
+  .aifield{padding-top:13px}
+  .ailabel{display:flex;align-items:center;gap:8px;font-size:11px;letter-spacing:.06em;color:var(--dim);margin-bottom:6px}
+  .keychain{display:inline-flex;align-items:center;gap:4px;font-size:10px;letter-spacing:0;color:var(--mint);border:1px solid rgba(52,211,153,.25);border-radius:99px;padding:1px 8px;background:rgba(52,211,153,.05)}
+  .provrow{display:flex;gap:6px;flex-wrap:wrap}
+  .prov{font-size:11.5px;padding:6px 13px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.025);color:var(--dim);transition:all .16s}
+  .prov:hover{background:rgba(255,255,255,.06)}
+  .prov.on{border-color:rgba(167,139,250,.55);background:rgba(124,58,237,.24);color:#fff}
+  .inkey{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.28);padding:0 4px 0 12px}
+  .inkey input{flex:1;min-width:0;height:38px;background:none;border:0;outline:0;color:var(--text);font-family:var(--mono);font-size:12.5px}
+  .inkey input::placeholder{color:var(--dim2)}
+  .inkey button{font-size:11px;color:var(--dim2);padding:6px 8px;border-radius:6px}
+  .inkey button:hover{color:var(--text);background:rgba(255,255,255,.06)}
+  .aihint{font-size:10.5px;line-height:1.6;color:var(--dim2);margin-top:5px}
+  .aiinput{width:100%;height:36px;border:1px solid var(--line);border-radius:9px;background:rgba(0,0,0,.28);outline:0;color:var(--text);font-size:12px;padding:0 12px}
+  .aiinput::placeholder{color:var(--dim2)}
+  .airow{display:flex;gap:16px;align-items:flex-start}
+  .airow .aifield{flex:1}
+  .aitestwrap{padding-top:29px;display:flex;align-items:center;gap:10px;flex:none;white-space:nowrap}
+  .aitest{font-size:11.5px;padding:8px 14px;border-radius:8px;border:1px solid rgba(167,139,250,.45);background:rgba(124,58,237,.2);color:#e7dcff}
+  .aitest:hover{background:rgba(124,58,237,.36)}
+  #aiTestResult{font-size:11px;color:var(--dim2)}
+  #aiTestResult.ok{color:var(--mint)}
+  #aiTestResult.bad{color:var(--rose)}
+  .aitoggles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)}
+  .aitog{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line2);border-radius:11px;background:rgba(255,255,255,.022)}
+  .aitog b{display:block;font-size:12.5px;font-weight:600}
+  .aitog span{display:block;font-size:10.5px;line-height:1.5;color:var(--dim2);margin-top:2px}
+  .switch{flex:none;width:32px;height:18px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;transition:background .16s}
+  .switch:after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .16s}
+  .switch.on{background:var(--accent)}
+  .switch.on:after{transform:translateX(14px)}
+  .aifootline{margin-top:12px;font-size:10.5px;color:var(--dim2);line-height:1.65}
+
+  .aifuncs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .aif{border:1px solid var(--line2);border-radius:14px;padding:13px 14px;background:rgba(255,255,255,.022)}
+  .aif .fn{font-family:var(--mono);font-size:10px;color:var(--accent3)}
+  .aif b{display:block;font-size:13px;font-weight:600;margin-top:3px}
+  .aif p{margin:4px 0 0;font-size:11px;line-height:1.65;color:var(--dim2)}
+  .nokeyline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:10.5px;color:var(--dim2)}
+  .nokeychip{font-size:10.5px;border:1px dashed rgba(167,139,250,.4);color:var(--accent3);border-radius:99px;padding:3px 10px;background:rgba(124,58,237,.1)}
+
+  /* ===== 02 知识库 ===== */
+  .knowwrap{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .knowpath{display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:rgba(255,255,255,.022);font-size:11.5px;color:var(--dim)}
+  .knowpath code{background:none;padding:0;font-size:11px;color:var(--dim)}
+  .knowpath button{font-size:10.5px;color:var(--accent3);border:1px solid rgba(167,139,250,.3);border-radius:7px;padding:4px 10px;flex:none}
+  .knowgrid{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;align-items:stretch}
+  .treecard{border:1px solid var(--line);border-radius:16px;padding:12px 10px 10px;background:rgba(255,255,255,.022)}
+  .treehead{display:flex;justify-content:space-between;align-items:center;padding:2px 8px 9px}
+  .treehead b{font-size:12.5px;font-weight:600}
+  .treehead span{font-size:10px;color:var(--dim2)}
+  .trow{display:flex;align-items:center;gap:7px;width:100%;padding:8px 9px;border-radius:9px;text-align:left;font-size:11.5px;color:var(--dim);transition:background .14s}
+  .trow:hover{background:rgba(255,255,255,.045)}
+  .trow.on{background:linear-gradient(90deg,rgba(124,58,237,.3),rgba(124,58,237,.03));color:#fff}
+  .trow .fld{display:inline-block;width:13px;height:10px;border:1.4px solid currentColor;border-radius:2px;position:relative;opacity:.6;flex:none}
+  .trow .fld:before{content:"";position:absolute;left:1px;top:-4px;width:5px;height:2px;border-radius:1px 1px 0 0;background:currentColor}
+  .trow.on .fld{opacity:1;color:var(--accent3)}
+  .trow .tname{flex:1;white-space:nowrap}
+  .trow .tcount{font-family:var(--mono);font-size:9.5px;color:var(--dim2)}
+  .trow .tnew{font-size:9px;color:var(--accent3);background:rgba(124,58,237,.24);border-radius:99px;padding:1px 5px}
+  .folderdetail{border:1px solid var(--line);border-radius:16px;padding:15px 17px;background:rgba(255,255,255,.022);min-height:100%}
+  .folderdetail .fdname{font-family:var(--mono);font-size:10.5px;color:var(--accent3);letter-spacing:.04em}
+  .folderdetail h4{margin:3px 0 6px;font-size:19px;font-weight:620;letter-spacing:-.01em}
+  .folderdetail p{margin:0;font-size:11.5px;line-height:1.75;color:var(--dim)}
+  .fdgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .fdbox{border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:rgba(255,255,255,.022)}
+  .fdbox b{display:block;font-size:9.5px;letter-spacing:.05em;color:var(--dim2);font-weight:500;margin-bottom:2px}
+  .fdbox span{display:block;font-size:11px;line-height:1.55;color:var(--dim)}
+  .fdex{margin-top:10px;font-size:10.5px;color:var(--dim2)}
+  .fdex code{font-size:10.5px;color:var(--accent3);background:rgba(167,139,250,.1)}
+
+  .knowtwo{display:grid;grid-template-columns:1.05fr .95fr;gap:12px;align-items:stretch}
+  .panel{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:rgba(255,255,255,.022)}
+  .panel h4{margin:0 0 7px;font-size:12px;font-weight:600;letter-spacing:.02em}
+  .panel .psub{font-size:10.5px;color:var(--dim2);margin:0 0 8px}
+  .notepre{margin:0;font-family:var(--mono);font-size:10.5px;line-height:1.75;color:var(--dim);white-space:pre-wrap}
+  .notepre .k{color:var(--accent3)}
+  .notepre .h{color:#fff;font-weight:600}
+  .rules{list-style:none;margin:0;padding:0}
+  .rules li{display:flex;gap:9px;padding:6px 0;font-size:11px;line-height:1.6;color:var(--dim);border-top:1px solid var(--line2)}
+  .rules li:first-child{border-top:0;padding-top:0}
+  .rules li b{color:var(--text);font-weight:600;flex:none}
+  .rules li em{font-style:normal;color:var(--dim2)}
+
+  .classify{border:1px solid var(--line);border-radius:16px;padding:15px 17px;background:rgba(255,255,255,.022)}
+  .chead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .chead h4{margin:2px 0 0;font-size:15px;font-weight:620}
+  .cbtn{font-size:11.5px;padding:8px 15px;border-radius:9px;background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fff;font-weight:500}
+  .cbtn:disabled{opacity:.5;cursor:default}
+  .clist{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+  .ibrow{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:12px;align-items:center;border:1px solid var(--line2);border-radius:11px;padding:9px 11px;background:rgba(0,0,0,.16);transition:border-color .2s,background .2s}
+  .ibrow.done{border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.045)}
+  .ibq{font-size:11.5px;line-height:1.55;color:var(--text)}
+  .ibq span{display:block;font-size:9.5px;color:var(--dim2);margin-top:1px}
+  .ibdest{font-size:11px;line-height:1.55;color:var(--dim2);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .ibdest .arr{color:var(--dim2)}
+  .ibdest b{font-size:11px;font-weight:600;color:var(--dim2);transition:color .2s}
+  .ibrow.done .ibdest b{color:var(--accent3)}
+  .ibdest em{font-style:normal;font-size:9px;border:1px solid var(--line);border-radius:99px;padding:1px 6px;color:var(--dim2)}
+  .ibdest .ibd{flex-basis:100%;font-size:10px;color:var(--dim2);padding-left:15px}
+  .cfoot{margin-top:10px;font-size:10.5px;color:var(--dim2);line-height:1.6}
+  .cfoot .reset{color:var(--accent3);text-decoration:underline;text-underline-offset:2px;margin-left:6px}
+
+  /* ===== 03 图标 ===== */
+  .iconwrap{display:flex;flex-direction:column;gap:14px}
+  .iconstage{display:grid;grid-template-columns:230px minmax(0,1fr);gap:24px;align-items:center;border:1px solid var(--line);border-radius:22px;padding:22px 24px;
+    background:radial-gradient(500px 280px at 15% 50%, rgba(92,57,184,.3), transparent 70%), rgba(255,255,255,.022)}
+  .iconstage img{width:230px;height:230px;display:block;border-radius:52px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+  .iconmeta h3{font-size:24px;letter-spacing:-.01em;font-weight:620;margin:0 0 6px}
+  .iconmeta p{margin:0 0 10px;font-size:12.5px;line-height:1.78;color:var(--dim)}
+  .iconmeta .irow{display:flex;gap:8px;flex-wrap:wrap}
+  .iconmeta .irow span{font-size:10.5px;border:1px solid var(--line);border-radius:99px;padding:3px 10px;color:var(--dim2)}
+  .iconsizes{display:flex;align-items:flex-end;gap:18px;padding:10px 4px}
+  .iconsizes div{display:flex;flex-direction:column;gap:5px;align-items:center;color:var(--dim2);font-size:10px}
+  .iconsizes img{display:block;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+  .oldnew{display:flex;align-items:center;gap:14px;padding:8px 4px 0;font-size:11px;color:var(--dim2)}
+  .oldnew span{white-space:nowrap}
+  .oldball{display:inline-block;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ece2ff,#a78bfa 42%,#6d28d9 76%,#2e1065);box-shadow:0 0 14px rgba(167,139,250,.55);opacity:.45;position:relative}
+  .oldball:after{content:"";position:absolute;left:0;top:50%;width:100%;height:1px;background:rgba(255,255,255,.4);transform:rotate(-45deg)}
+  .oldnew svg{width:26px;height:26px}
+
+  .markwrap{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .markpanel{border:1px solid var(--line);border-radius:18px;padding:16px 18px;background:rgba(255,255,255,.022);display:flex;flex-direction:column;align-items:center;gap:8px}
+  .markpanel p{margin:0;font-size:10.5px;color:var(--dim2);text-align:center;line-height:1.65}
+  .infmark{width:210px;height:210px;overflow:visible}
+  .infbase{fill:none;stroke:url(#infGrad);stroke-width:34;stroke-linecap:round;stroke-linejoin:round}
+  .infcomet{fill:none;stroke:#fff;stroke-width:10;stroke-linecap:round}
+  .tinymark{display:flex;align-items:center;gap:10px;width:100%;border:1px solid var(--line2);border-radius:99px;padding:6px 16px 6px 10px;background:#030207;color:var(--dim);font-size:11px}
+  .tinymark .infmark{width:30px;height:30px}
+  .tinymark .tname{margin-left:auto;font-family:var(--mono);font-size:10px;color:var(--accent3)}
+  .iconnote{font-size:11px;line-height:1.7;color:var(--dim2)}
+  .iconnote a{color:var(--accent3)}
+
+  /* ===== 04 汇总 ===== */
+  .sumgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sumcard{border:1px solid var(--line);border-radius:16px;padding:15px 17px;background:rgba(255,255,255,.022)}
+  .sumcard .tag{display:inline-block;font-size:9.5px;color:var(--mint);border:1px solid rgba(52,211,153,.28);border-radius:99px;padding:1px 8px;background:rgba(52,211,153,.06)}
+  .sumcard h3{margin:6px 0 4px;font-size:15px;font-weight:620}
+  .sumcard p{margin:0;font-size:11.5px;line-height:1.7;color:var(--dim2)}
+  .sumcard p b{color:var(--dim);font-weight:500}
+  .sumcard .line{font-size:10.5px;color:var(--dim2);margin-top:7px}
+  .wantline{margin-top:18px;border:1px solid var(--line);border-radius:16px;padding:15px 17px;background:rgba(124,58,237,.08)}
+  .wantline h3{margin:0 0 6px;font-size:13px;font-weight:600}
+  .wantline ol{margin:0;padding-left:20px;font-size:12px;line-height:1.9;color:var(--dim)}
+  .wantline ol b{color:var(--text);font-weight:500}
+  .nextline{margin-top:12px;font-size:11.5px;line-height:1.8;color:var(--dim2)}
+  .nextline code{font-size:10.5px}
+
+  .foot{margin-top:44px;border-top:1px solid var(--line2);padding:18px 0 46px;font-size:11.5px;color:var(--dim2);display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .foot a{color:var(--accent3)}
+
+  @media (max-width:980px){
+    .hero-grid{grid-template-columns:1fr;gap:28px}
+    h1{font-size:44px}
+    .split{grid-template-columns:1fr;gap:24px}
+    .pnav{grid-template-columns:1fr 1fr}
+    .knowgrid{grid-template-columns:1fr}
+    .knowtwo{grid-template-columns:1fr}
+    .iconstage{grid-template-columns:1fr;justify-items:center;text-align:center}
+    .markwrap{grid-template-columns:1fr}
+    .aifuncs{grid-template-columns:1fr}
+    .sumgrid{grid-template-columns:1fr}
+    .aitoggles{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="infGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".45" stop-color="#c4b5fd"/>
+      <stop offset="1" stop-color="#7c3aed"/>
+    </linearGradient>
+    <filter id="infGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div style="margin-top:24px;padding:12px 16px;border:1px solid rgba(167,139,250,.35);border-radius:12px;background:rgba(124,58,237,.14);font-size:13px;color:var(--dim)">
+    v3 已出：设置重做、知识库接上本地 AI 文件、谁在干活亮谁的灯、用量调研、会动的图标 → <a href="Aster-人人版-v3.html" style="color:var(--accent3);text-decoration:underline;text-underline-offset:2px">看 v3 预览</a>
+  </div>
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker"><i></i>Aster · 人人版 v2 · 2026-12-18</div>
+        <h1>按你定的，<br>改这四样。</h1>
+        <p class="hero-lead">先做 Mac 全系；<b>AI 用你自己的 Key</b>；知识库改成<b>软件自带文件夹</b>、AI 来归；图标换成<b>莫比乌斯环</b>。</p>
+      </div>
+      <div class="said">
+        <h4>你说的 · 我照做</h4>
+        <div class="srow"><span>先做 mac 全系列</span><i>→</i><b>先做 Mac 全系</b></div>
+        <div class="srow"><span>用户自己建 apikey</span><i>→</i><b>用你自己的 Key</b></div>
+        <div class="srow"><span>自带文件夹，AI 自动归类</span><i>→</i><b>自带知识库</b></div>
+        <div class="srow"><span>莫比乌斯环，不是圆球</span><i>→</i><b>新图标</b></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="pnav" aria-label="v2 预览页签">
+    <button class="on" data-pane="ai"><span class="n">01</span><b>AI · 用自己的 Key</b><span>不内置额度，直连你的服务商</span></button>
+    <button data-pane="know"><span class="n">02</span><b>知识库 · 自带文件夹</b><span>7 个顶层 + AI 自动归类</span></button>
+    <button data-pane="icon"><span class="n">03</span><b>图标 · 莫比乌斯环</b><span>一圈不会断的带子</span></button>
+    <button data-pane="sum"><span class="n">04</span><b>汇总 · 这一轮</b><span>你定的四件事，落到哪</span></button>
+  </nav>
+
+  <!-- ================= 01 AI ================= -->
+  <section class="pane on" id="pane-ai">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">01 · AI 接入</div>
+        <h2>用你自己的 Key，<br>AI 才敢放开用。</h2>
+        <p class="copy">Aster 不自带模型，也不卖 token。你在哪家服务商有账号，就填哪家的 Key——用多少、花多少，直接看它的账单。</p>
+        <ul class="checklist">
+          <li><div><b>不内置额度</b><span>不卖会员，不卖 token。消耗不再由我们扛。</span></div></li>
+          <li><div><b>不经过我们</b><span>请求从你的 Mac 直接发到你选的服务商。</span></div></li>
+          <li><div><b>存在钥匙串</b><span>Key 不写进设置文件；能看、能换、能删。</span></div></li>
+          <li><div><b>没 Key 也能用</b><span>日历、天气、待办、番茄钟、电脑状态照旧。</span></div></li>
+          <li><div><b>想换就换</b><span>换服务商、换模型；AI 开关可以单独关。</span></div></li>
+        </ul>
+        <p class="micro">右边能点：换服务商、填一个假 Key、测一下连接。</p>
+      </aside>
+
+      <div>
+        <div class="aiset">
+          <div class="aihead"><div><span class="aismall">设置</span><h3>AI</h3></div><span class="x" aria-hidden="true">×</span></div>
+          <p class="aisub">Aster 不自带额度。你填自己的 Key，钱直接付给服务商。</p>
+
+          <div class="aibody">
+            <div class="aifield">
+              <div class="ailabel">服务商</div>
+              <div class="provrow" id="provRow">
+                <button class="prov on" data-prov="deepseek">DeepSeek</button>
+                <button class="prov" data-prov="openai">OpenAI</button>
+                <button class="prov" data-prov="anthropic">Anthropic</button>
+                <button class="prov" data-prov="gemini">Gemini</button>
+                <button class="prov" data-prov="custom">自定义</button>
+              </div>
+            </div>
+
+            <div class="aifield">
+              <label class="ailabel" for="aiKey">API Key <span class="keychain">存在 macOS 钥匙串</span></label>
+              <div class="inkey">
+                <input id="aiKey" type="password" placeholder="sk-…" autocomplete="off" spellcheck="false">
+                <button type="button" id="aiEye">显示</button>
+              </div>
+              <div class="aihint" id="aiHint">在 platform.deepseek.com 建一个 API Key，粘到这里。</div>
+            </div>
+
+            <div class="aifield" id="aiBaseWrap" hidden>
+              <label class="ailabel" for="aiBase">接口地址</label>
+              <input id="aiBase" class="aiinput" placeholder="https://…/v1" spellcheck="false">
+            </div>
+
+            <div class="airow">
+              <div class="aifield">
+                <label class="ailabel" for="aiModel">模型</label>
+                <input id="aiModel" class="aiinput" placeholder="deepseek-chat">
+                <div class="aihint">留空就用服务商的默认模型。</div>
+              </div>
+              <div class="aitestwrap">
+                <button class="aitest" id="aiTest">测试连接</button>
+                <span id="aiTestResult"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="aitoggles">
+            <div class="aitog"><div><b>AI 排日程</b><span>Mira：一句话 → 待确认的日程</span></div><button class="switch on" aria-label="AI 排日程"></button></div>
+            <div class="aitog"><div><b>知识库自动归类</b><span>新内容 → 自己找对文件夹</span></div><button class="switch on" aria-label="知识库自动归类"></button></div>
+          </div>
+          <div class="aifootline">不给 Key 也能用日历、天气、待办、番茄钟和电脑状态。用到 AI 的按钮会写「先接上 AI」，不报错。</div>
+        </div>
+
+        <div class="aifuncs">
+          <div class="aif"><span class="fn">01</span><b>Mira 排日程</b><p>「下周客户汇报，帮我拆一下」→ 给出待确认的日程卡，点一下写进日历。</p></div>
+          <div class="aif"><span class="fn">02</span><b>知识库自动归类</b><p>丢一句话、一篇文章进来 → AI 判断它该去哪个文件夹。</p></div>
+          <div class="aif"><span class="fn">03</span><b>问知识库</b><p>「上次体检的血压是多少？」——用一句话问，答案带出处。</p></div>
+        </div>
+
+        <div class="nokeyline">
+          <span>没接 Key 时，AI 按钮就写：</span>
+          <span class="nokeychip">Mira · 先接上 AI →</span>
+          <span class="nokeychip">知识归类 · 先接上 AI →</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 知识库 ================= -->
+  <section class="pane" id="pane-know">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">02 · 知识库</div>
+        <h2>自带一个文件夹，<br>框架我们搭，AI 来归。</h2>
+        <p class="copy">不用再选 Obsidian Vault。Aster 自己在「文稿」里建一个知识库文件夹——Finder 能打开，全是 Markdown，换个软件也看得懂。</p>
+        <p class="copy">我们固定 <b>7 个顶层文件夹</b>，最多再往下两层；每条笔记用同一张表头。新来的先落进「00 收件箱」，AI 读完决定它去哪。</p>
+        <p class="micro">点文件夹看它放什么<br>点下面的「让 AI 整理」看它怎么归。</p>
+      </aside>
+
+      <div class="knowwrap">
+        <div class="knowpath">
+          <span><code>~/Documents/Aster/知识库</code> — 这台 Mac 上，默认就建在这</span>
+          <button type="button">在 Finder 中打开</button>
+        </div>
+
+        <div class="knowgrid">
+          <div class="treecard">
+            <div class="treehead"><b>Aster 知识库</b><span>7 个顶层</span></div>
+            <div id="tree"></div>
+          </div>
+          <div class="folderdetail" id="folderDetail"></div>
+        </div>
+
+        <div class="knowtwo">
+          <div class="panel">
+            <h4>每一条都长这样</h4>
+            <p class="psub">统一的表头，AI 才能读懂；正文还是人话，不锁格式。</p>
+<pre class="notepre"><span class="k">---</span>
+<span class="k">类型:</span> 人物
+<span class="k">标签:</span> [朋友, 生日]
+<span class="k">关联:</span> ["[[02 项目/小雨的生日会]]"]
+<span class="k">更新:</span> 2026-12-18
+<span class="k">---</span>
+
+<span class="h"># 小雨</span>
+
+- 生日：1 月 1 日
+- 喜欢：草莓蛋糕</pre>
+          </div>
+          <div class="panel">
+            <h4>框架的四条硬规矩</h4>
+            <ul class="rules">
+              <li><b>最多三层</b><em>顶层 → 主题 → 笔记。例：03 领域 / 健康 / 睡眠.md</em></li>
+              <li><b>一条只放一处</b><em>多处要用就写 [[双链]]，不复制。</em></li>
+              <li><b>AI 只动这个文件夹</b><em>别处的文件不碰；每次归类都能撤回。</em></li>
+              <li><b>原文不删</b><em>手动挪一次，就是教它；下一次同类照你来。</em></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="classify">
+          <div class="chead">
+            <div><div class="eyebrow">AI 归类</div><h4>收件箱里 3 条 → 让 AI 试一次</h4></div>
+            <button class="cbtn" id="classifyBtn">让 AI 整理这 3 条</button>
+          </div>
+          <div class="clist" id="clist"></div>
+          <div class="cfoot" id="classifyFoot">还没整理：3 条都在 00 收件箱。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 图标 ================= -->
+  <section class="pane" id="pane-icon">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">03 · 图标</div>
+        <h2>不再是圆球，<br>是一圈莫比乌斯环。</h2>
+        <p class="copy">一条带子，扭半圈，首尾接上。从正面走一圈到了反面，再一圈才回到起点——没有断点，一直循环。</p>
+        <p class="copy">App 图标用一条有厚度的 3D 带子；界面里的小标，是一条发着光、会一直绕的线。</p>
+        <ul class="checklist">
+          <li><div><b>Dock / 访达里的大图标</b><span>3D 的带子，深紫玻璃底。</span></div></li>
+          <li><div><b>引导第一屏的 Aster 标记</b><span>会绕的光线，一圈接一圈。</span></div></li>
+          <li><div><b>菜单栏 / 跑任务时的小标</b><span>缩到 16px 也认得出是一圈。</span></div></li>
+        </ul>
+      </aside>
+
+      <div class="iconwrap">
+        <div class="iconstage">
+          <img src="Aster-莫比乌斯图标-1024.png" alt="Aster 新图标：莫比乌斯环">
+          <div class="iconmeta">
+            <h3>新的 Aster 图标</h3>
+            <p>深紫玻璃底 + 淡紫的莫比乌斯带。一条边、一个面，没有正反。</p>
+            <div class="irow"><span>1024 × 1024</span><span>macOS 圆角</span><span>同现有的紫色</span></div>
+            <p style="margin-top:12px"><a href="Aster-莫比乌斯图标-1024.png" target="_blank" style="color:var(--accent3)">打开大图看 →</a></p>
+          </div>
+        </div>
+
+        <div class="iconsizes">
+          <div><img src="Aster-莫比乌斯图标-1024.png" width="96" height="96" style="border-radius:22px" alt="96px"><span>96</span></div>
+          <div><img src="Aster-莫比乌斯图标-1024.png" width="48" height="48" style="border-radius:11px" alt="48px"><span>48</span></div>
+          <div><img src="Aster-莫比乌斯图标-1024.png" width="32" height="32" style="border-radius:7px" alt="32px"><span>32</span></div>
+          <div><img src="Aster-莫比乌斯图标-1024.png" width="16" height="16" style="border-radius:4px" alt="16px"><span>16</span></div>
+          <div class="oldnew" style="margin-left:auto"><span class="oldball"></span><span>圆球 →</span><span style="color:var(--accent3)">莫比乌斯环</span></div>
+        </div>
+
+        <div class="markwrap">
+          <div class="markpanel">
+            <svg class="infmark" viewBox="0 0 512 512" role="img" aria-label="Aster 莫比乌斯标记">
+              <path class="infpath infbase" />
+              <path class="infpath infcomet" />
+            </svg>
+            <p>界面里的「活标」：一条光沿着环一直走。<br>是光在绕，不是整张图片在转。</p>
+          </div>
+          <div class="markpanel">
+            <div class="tinymark">
+              <svg class="infmark" viewBox="0 0 512 512" aria-hidden="true">
+                <path class="infpath infbase" />
+                <path class="infpath infcomet" />
+              </svg>
+              <span>跑任务时的小标</span>
+              <span class="tname">Work 1/2</span>
+            </div>
+            <div class="tinymark">
+              <svg class="infmark" viewBox="0 0 512 512" aria-hidden="true">
+                <path class="infpath infbase" />
+                <path class="infpath infcomet" />
+              </svg>
+              <span>菜单栏</span>
+              <span class="tname">09:41</span>
+            </div>
+            <p>缩到 16px：还是同一条环，不换图形。</p>
+          </div>
+        </div>
+
+        <div class="iconnote">还没换到 App 里——这是预览稿。<a href="Aster-莫比乌斯图标-1024.png">新图标原图</a> 先放这里给你看。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 04 汇总 ================= -->
+  <section class="pane" id="pane-sum">
+    <div class="split">
+      <aside>
+        <div class="eyebrow">04 · 汇总</div>
+        <h2>已经定了，<br>就按这样开工。</h2>
+        <p class="copy">四项都已经有方向。下面把「你说的」翻成「要改的」；三个小地方你点头，我就动 Aster 本体。</p>
+        <p class="micro">这一轮先做 AI、知识库、图标；上版说的 4 步引导、没连不出现、没刘海、多屏、Intel、签名，接着做。</p>
+      </aside>
+
+      <div>
+        <div class="sumgrid">
+          <div class="sumcard"><span class="tag">已定</span><h3>先做 Mac 全系</h3><p><b>有刘海 / 没刘海 / 外接屏 / 多屏 / Intel + M</b>；签名 + 公证的 .dmg。</p><div class="line">上一版 03 的那张表，照做。</div></div>
+          <div class="sumcard"><span class="tag">已定</span><h3>AI 用自己的 Key</h3><p>不内置额度。用户选服务商、填自己的 Key；<b>存钥匙串</b>，能换能删。</p><div class="line">Mira、归类、问知识库，共用这一把 Key。</div></div>
+          <div class="sumcard"><span class="tag">已定</span><h3>自带知识库文件夹</h3><p>不用 Obsidian。软件自己建 <b>7 个顶层文件夹</b>，统一表头，<b>AI 自动归类</b>。</p><div class="line">给你看的那棵目录树 + 归类演示，在 02。</div></div>
+          <div class="sumcard"><span class="tag">已定</span><h3>莫比乌斯环图标</h3><p>圆球换掉。3D 带子做 App 图标，<b>一直绕的光</b>做界面里的标。</p><div class="line">1024 / 96 / 48 / 32 / 16 都看过了，在 03。</div></div>
+        </div>
+
+        <div class="wantline">
+          <h3>还要你点头的三处（我都先按上面写的做）</h3>
+          <ol>
+            <li><b>7 个顶层文件夹</b>：00 收件箱 / 01 人物 / 02 项目 / 03 领域 / 04 资料 / 05 日志 / 90 归档；最多三层。</li>
+            <li><b>服务商先接 5 家</b>：DeepSeek / OpenAI / Anthropic / Gemini / 自定义（OpenAI 兼容）。</li>
+            <li><b>新图标就长这样</b>：就是 03 里那条带子。</li>
+          </ol>
+        </div>
+
+        <div class="nextline">
+          变了什么：AI 不再靠 DSH，也不靠我们的额度；知识库不再靠 Obsidian；DSH 变成纯可选，已装的还能连。<br>
+          先动：设置里的 AI 页 → 知识库文件夹和自动归类 → 新图标 → 上版那五条 Mac 全系和引导。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>Aster · 人人版 v2 · 2026-12-18</span>
+    <span>还是预览稿，没改 Aster 本体 · <a href="Aster-人人版-预览.html">上一版 →</a></span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+
+  /* ---------- 页签 ---------- */
+  function showPane(name){
+    $$('.pnav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-pane')===name); });
+    $$('.pane').forEach(function(p){ p.classList.toggle('on', p.id==='pane-'+name); });
+  }
+  $$('.pnav button').forEach(function(b){ b.addEventListener('click', function(){ showPane(b.getAttribute('data-pane')); }); });
+
+  /* ---------- 01 AI ---------- */
+  var provInfo={
+    deepseek:{hint:'在 platform.deepseek.com 建一个 API Key，粘到这里。', model:'deepseek-chat'},
+    openai:{hint:'在 platform.openai.com 建一个 API Key，粘到这里。', model:'gpt-4.1'},
+    anthropic:{hint:'在 console.anthropic.com 建一个 API Key，粘到这里。', model:'claude-sonnet-4'},
+    gemini:{hint:'在 Google AI Studio 建一个 API Key，粘到这里。', model:'gemini-2.5-pro'},
+    custom:{hint:'填一个 OpenAI 兼容的接口地址和 Key。', model:''}
+  };
+  var aiKey=$('#aiKey'), aiHint=$('#aiHint'), aiModel=$('#aiModel'), aiBaseWrap=$('#aiBaseWrap'), aiBase=$('#aiBase');
+  var aiTestResult=$('#aiTestResult'), testTimer=null;
+
+  $$('#provRow .prov').forEach(function(b){
+    b.addEventListener('click', function(){
+      $$('#provRow .prov').forEach(function(x){x.classList.remove('on')});
+      b.classList.add('on');
+      var k=b.getAttribute('data-prov'), info=provInfo[k]||provInfo.deepseek;
+      aiHint.textContent=info.hint;
+      aiModel.placeholder=info.model||'模型名';
+      aiBaseWrap.hidden=(k!=='custom');
+      aiTestResult.textContent=''; aiTestResult.className='';
+    });
+  });
+
+  $('#aiEye').addEventListener('click', function(){
+    var show=aiKey.type==='password';
+    aiKey.type=show?'text':'password';
+    $('#aiEye').textContent=show?'隐藏':'显示';
+  });
+
+  $('#aiTest').addEventListener('click', function(){
+    if(testTimer) clearTimeout(testTimer);
+    if(!aiKey.value.trim()){ aiTestResult.textContent='先填 Key'; aiTestResult.className='bad'; return; }
+    if(aiBaseWrap && !aiBaseWrap.hidden && !aiBase.value.trim()){ aiTestResult.textContent='先填接口地址'; aiTestResult.className='bad'; return; }
+    aiTestResult.textContent='连接中…'; aiTestResult.className='';
+    testTimer=setTimeout(function(){
+      aiTestResult.textContent='连接成功 · 能读到模型（预览，不会真的发请求）';
+      aiTestResult.className='ok';
+    }, 700);
+  });
+
+  $$('.switch').forEach(function(s){ s.addEventListener('click', function(){ s.classList.toggle('on'); }); });
+
+  /* ---------- 02 知识库 ---------- */
+  var folderInfo={
+    inbox:{name:'00 收件箱',title:'还没归的东西',text:'新来的先落在这里——一句话、一个链接、一张截图。AI 读完，再决定它去哪。拿不准的，留在这儿问你一句。',yes:'刚进来，还没归类的',no:'长期住',ex:'小雨下周三生日，喜欢草莓蛋糕'},
+    people:{name:'01 人物',title:'一个人，或一家公司',text:'一个人一篇常青卡。生日、喜好、关系、相关的事，都往这一张卡里加。',yes:'人、联系人、公司',no:'项目本身',ex:'小雨.md · 王总.md'},
+    projects:{name:'02 项目',title:'有开始，也有结束',text:'一件事有截止日期、有交付物，就开一个项目。做完了，整篇挪去 90 归档。',yes:'有截止日期、有结果的事',no:'长期习惯',ex:'小雨的生日会.md · 王总的合同.md'},
+    areas:{name:'03 领域',title:'长期在意的主题',text:'没有截止日期、要一直留心的事。可以再往下分一层：健康 / 睡眠、钱 / 保险。',yes:'长期关心的事',no:'一次性的活',ex:'健康 · 钱 · 家'},
+    refs:{name:'04 资料',title:'外面来的东西',text:'文章、文件、摘录、体检报告。带着来源进来，标题前加日期，方便往回找。',yes:'文章、文件、摘录、报告',no:'自己的决定',ex:'2026-12-18 睡眠与记忆.md'},
+    log:{name:'05 日志',title:'每天一篇',text:'一天一页，年-月-日命名。今天聊过什么、做了什么，AI 顺手补两行。',yes:'每天的一两句话、当天的事',no:'完整文章',ex:'2026-12-18.md'},
+    archive:{name:'90 归档',title:'结束的，不用的',text:'做完的项目、不再需要的文件整篇挪进来。东西还在，只是不再天天翻。',yes:'结束的、不用的',no:'还在用的',ex:'2025 年项目 · 旧账号'}
+  };
+  var counts={inbox:3,people:12,projects:4,areas:8,refs:31,log:18,archive:52};
+  var order=['inbox','people','projects','areas','refs','log','archive'];
+  var currentFolder='inbox';
+
+  function renderTree(){
+    var html='';
+    order.forEach(function(k){
+      var f=folderInfo[k];
+      html+='<button class="trow'+(k===currentFolder?' on':'')+'" data-folder="'+k+'">'+
+        '<span class="fld"></span><span class="tname">'+f.name+'</span>'+
+        (k==='inbox' && counts.inbox>0?'<span class="tnew" id="inboxNew">'+counts.inbox+' 新</span>':'')+
+        '<span class="tcount" data-count="'+k+'">'+counts[k]+'</span></button>';
+    });
+    $('#tree').innerHTML=html;
+    renderFolder();
+  }
+  function renderFolder(){
+    var f=folderInfo[currentFolder];
+    $('#folderDetail').innerHTML=
+      '<div class="fdname">'+f.name+'</div>'+
+      '<h4>'+f.title+'</h4>'+
+      '<p>'+f.text+'</p>'+
+      '<div class="fdgrid">'+
+        '<div class="fdbox"><b>放</b><span>'+f.yes+'</span></div>'+
+        '<div class="fdbox"><b>不放</b><span>'+f.no+'</span></div>'+
+      '</div>'+
+      '<div class="fdex">例：<code>'+f.ex+'</code></div>';
+  }
+  $('#tree').addEventListener('click', function(e){
+    var b=e.target.closest?e.target.closest('[data-folder]'):null;
+    if(!b) return;
+    currentFolder=b.getAttribute('data-folder');
+    renderTree();
+  });
+
+  var inboxItems=[
+    {q:'小雨下周三生日，喜欢草莓蛋糕', meta:'你刚刚说的', to:'01 人物 / 小雨.md', badge:'补到旧卡', detail:'生日、喜好补进同一张卡 · #朋友', add:'people', newCard:false},
+    {q:'下周五前把合同改好发给王总', meta:'来自一句话', to:'02 项目 / 王总的合同.md', badge:'新建', detail:'截止 12-25 · 关联 [[王总]] · #工作', add:'projects'},
+    {q:'收藏：睡得好，记得才牢', meta:'一条链接', to:'04 资料 / 2026-12-18 睡眠与记忆.md', badge:'新建', detail:'来源：链接 · #健康', add:'refs'}
+  ];
+  var classifying=false, classified=false;
+  var classifyTimers=[];
+
+  function renderClist(){
+    var html='';
+    inboxItems.forEach(function(it,i){
+      html+='<div class="ibrow'+(classified?' done':'')+'" data-ib="'+i+'">'+
+        '<div class="ibq">'+it.q+'<span>'+it.meta+' · 收件箱</span></div>'+
+        '<div class="ibdest">'+
+          (classified
+            ? '<span class="arr">→</span><b>'+it.to+'</b><em>'+it.badge+'</em><span class="ibd">'+it.detail+'</span>'
+            : '<span class="arr">…</span><span>还在 00 收件箱</span>')+
+        '</div>'+
+      '</div>';
+    });
+    $('#clist').innerHTML=html;
+  }
+
+  function finishClassify(){
+    classified=true; classifying=false;
+    inboxItems.forEach(function(it){ if(it.newCard!==false) counts[it.add]++; });
+    counts.inbox=0;
+    order.forEach(function(k){
+      var el=$('[data-count="'+k+'"]');
+      if(el) el.textContent=counts[k];
+    });
+    renderTree();
+    renderClist();
+    $('#classifyBtn').disabled=true;
+    $('#classifyBtn').textContent='已经归好了 ✓';
+    $('#classifyFoot').innerHTML='3 条都归好了：1 条补到旧卡 · 2 条新建 · 0 条留在收件箱。<button class="reset" id="classifyReset">再来一次</button>';
+  }
+
+  $('#classifyBtn').addEventListener('click', function(){
+    if(classifying || classified) return;
+    classifying=true;
+    $('#classifyBtn').disabled=true;
+    $('#classifyBtn').textContent='AI 在归…';
+    inboxItems.forEach(function(it,i){
+      classifyTimers.push(setTimeout(function(){
+        var row=$('[data-ib="'+i+'"]');
+        if(row){
+          row.classList.add('done');
+          row.querySelector('.ibdest').innerHTML='<span class="arr">→</span><b>'+it.to+'</b><em>'+it.badge+'</em><span class="ibd">'+it.detail+'</span>';
+        }
+      }, 420*(i+1)));
+    });
+    classifyTimers.push(setTimeout(function(){
+      finishClassify();
+    }, 420*3+250));
+  });
+
+  document.addEventListener('click', function(e){
+    if(e.target && e.target.id==='classifyReset'){
+      classified=false; classifying=false;
+      counts.inbox=3; counts.people=12; counts.projects=4; counts.refs=31;
+      renderTree();
+      $('#classifyBtn').disabled=false; $('#classifyBtn').textContent='让 AI 整理这 3 条';
+      $('#classifyFoot').textContent='还没整理：3 条都在 00 收件箱。';
+      renderClist();
+    }
+  });
+
+  renderTree();
+  renderClist();
+
+  /* ---------- 03 图标：把同一条 ∞ 路径铺到所有实例上 ---------- */
+  var INF='M444 256 L443.9 262.5 L443.7 269 L443.4 275.4 L443 281.8 L442.4 288.1 L441.7 294.3 L440.9 300.4 L439.9 306.4 L438.8 312.3 L437.6 318 L436.3 323.5 L434.8 328.9 L433.2 334 L431.5 339 L429.7 343.7 L427.7 348.1 L425.7 352.4 L423.5 356.3 L421.2 360 L418.8 363.4 L416.3 366.5 L413.7 369.3 L410.9 371.8 L408.1 373.9 L405.2 375.8 L402.1 377.3 L399 378.5 L395.7 379.3 L392.4 379.8 L388.9 380 L385.4 379.8 L381.8 379.3 L378.1 378.5 L374.3 377.3 L370.4 375.8 L366.5 373.9 L362.5 371.8 L358.4 369.3 L354.2 366.5 L350 363.4 L345.7 360 L341.4 356.3 L336.9 352.4 L332.5 348.1 L327.9 343.7 L323.4 339 L318.8 334 L314.1 328.9 L309.4 323.5 L304.7 318 L299.9 312.3 L295.1 306.4 L290.3 300.4 L285.4 294.3 L280.5 288.1 L275.7 281.8 L270.8 275.4 L265.8 269 L260.9 262.5 L256 256 L251.1 249.5 L246.2 243 L241.2 236.6 L236.3 230.2 L231.5 223.9 L226.6 217.7 L221.7 211.6 L216.9 205.6 L212.1 199.7 L207.3 194 L202.6 188.5 L197.9 183.1 L193.2 178 L188.6 173 L184.1 168.3 L179.5 163.9 L175.1 159.6 L170.6 155.7 L166.3 152 L162 148.6 L157.8 145.5 L153.6 142.7 L149.5 140.2 L145.5 138.1 L141.6 136.2 L137.7 134.7 L133.9 133.5 L130.2 132.7 L126.6 132.2 L123.1 132 L119.6 132.2 L116.3 132.7 L113 133.5 L109.9 134.7 L106.8 136.2 L103.9 138.1 L101.1 140.2 L98.3 142.7 L95.7 145.5 L93.2 148.6 L90.8 152 L88.5 155.7 L86.3 159.6 L84.3 163.9 L82.3 168.3 L80.5 173 L78.8 178 L77.2 183.1 L75.7 188.5 L74.4 194 L73.2 199.7 L72.1 205.6 L71.1 211.6 L70.3 217.7 L69.6 223.9 L69 230.2 L68.6 236.6 L68.3 243 L68.1 249.5 L68 256 L68.1 262.5 L68.3 269 L68.6 275.4 L69 281.8 L69.6 288.1 L70.3 294.3 L71.1 300.4 L72.1 306.4 L73.2 312.3 L74.4 318 L75.7 323.5 L77.2 328.9 L78.8 334 L80.5 339 L82.3 343.7 L84.3 348.1 L86.3 352.4 L88.5 356.3 L90.8 360 L93.2 363.4 L95.7 366.5 L98.3 369.3 L101.1 371.8 L103.9 373.9 L106.8 375.8 L109.9 377.3 L113 378.5 L116.3 379.3 L119.6 379.8 L123.1 380 L126.6 379.8 L130.2 379.3 L133.9 378.5 L137.7 377.3 L141.6 375.8 L145.5 373.9 L149.5 371.8 L153.6 369.3 L157.8 366.5 L162 363.4 L166.3 360 L170.6 356.3 L175.1 352.4 L179.5 348.1 L184.1 343.7 L188.6 339 L193.2 334 L197.9 328.9 L202.6 323.5 L207.3 318 L212.1 312.3 L216.9 306.4 L221.7 300.4 L226.6 294.3 L231.5 288.1 L236.3 281.8 L241.2 275.4 L246.2 269 L251.1 262.5 L256 256 L260.9 249.5 L265.8 243 L270.8 236.6 L275.7 230.2 L280.5 223.9 L285.4 217.7 L290.3 211.6 L295.1 205.6 L299.9 199.7 L304.7 194 L309.4 188.5 L314.1 183.1 L318.8 178 L323.4 173 L327.9 168.3 L332.5 163.9 L336.9 159.6 L341.4 155.7 L345.7 152 L350 148.6 L354.2 145.5 L358.4 142.7 L362.5 140.2 L366.5 138.1 L370.4 136.2 L374.3 134.7 L378.1 133.5 L381.8 132.7 L385.4 132.2 L388.9 132 L392.4 132.2 L395.7 132.7 L399 133.5 L402.1 134.7 L405.2 136.2 L408.1 138.1 L410.9 140.2 L413.7 142.7 L416.3 145.5 L418.8 148.6 L421.2 152 L423.5 155.7 L425.7 159.6 L427.7 163.9 L429.7 168.3 L431.5 173 L433.2 178 L434.8 183.1 L436.3 188.5 L437.6 194 L438.8 199.7 L439.9 205.6 L440.9 211.6 L441.7 217.7 L442.4 223.9 L443 230.2 L443.4 236.6 L443.7 243 L443.9 249.5 L444 256 Z';
+  $$('.infpath').forEach(function(p){ p.setAttribute('d', INF); });
+  if(document.readyState==='complete'){ setupComets(); } else { window.addEventListener('load', setupComets); }
+  function setupComets(){
+    $$('.infcomet').forEach(function(el){
+      try{
+        var L=el.getTotalLength();
+        var dash=Math.max(36,L*0.10);
+        el.style.strokeDasharray=dash+' '+(L-dash);
+        el.animate([{strokeDashoffset:0},{strokeDashoffset:-L}],{duration:5200,iterations:Infinity,easing:'linear'});
+      }catch(err){}
+    });
+  }
+
+  try{
+    var h=location.hash.slice(1);
+    if(h && document.getElementById('pane-'+h)) showPane(h);
+  }catch(err){}
+})();
+</script>
+</body>
+</html>
