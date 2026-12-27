@@ -1965,7 +1965,6 @@
   #view-sched .tl-time{width:40px!important;white-space:nowrap!important;}
   #view-sched .sched-nav{grid-template-columns:28px 46px 28px 104px!important;}
 
-  #tabs .tab[data-view="chat"]{display:none!important} body.dsh-on #tabs .tab[data-view="chat"]{display:grid!important}
 
   /* ===== 可读性与五档字号修正（2026-12-26） ===== */
   :root{--dim:rgba(245,242,255,.64);--dim2:rgba(245,242,255,.46);}
@@ -2605,7 +2604,6 @@
           <button class="tab" data-view="sched" title="日程" aria-label="日程"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.2"/><path d="M3 9.2h18M8 2.5v4M16 2.5v4"/></svg></button>
           
           <button class="tab" data-view="kb" title="知识" aria-label="知识"><span class="ic sprig-ic" aria-hidden="true"></span></button>
-          <button class="tab" data-view="chat" title="会话 · 打开 DeepSeek Harness" aria-label="会话，打开 DeepSeek Harness"><svg class="ic" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1.1-4.6A7.5 7.5 0 1 1 20 11.5z"/></svg></button>
         </nav>
         <button class="ai-open" id="aiOpen" aria-label="打开 AI"><svg class="ic" viewBox="0 0 24 24"><path d="M20.5 11.6a7.9 7.9 0 0 1-8 7.7H6.6L3.5 21.2l1-4.4a7.6 7.6 0 0 1-.9-5.2A8 8 0 0 1 12 4.1"/><path class="spark" d="M17.6 2.2l1.15 3.05L21.8 6.4l-3.05 1.15L17.6 10.6l-1.15-3.05L13.4 6.4l3.05-1.15z"/></svg></button>
         <div class="ai-menu" id="aiMenu" hidden></div>
@@ -3899,17 +3897,6 @@
   $('#syncStatus')?.addEventListener('click',e=>{ if(!e.currentTarget.classList.contains('off')) return; e.stopPropagation(); askCalendar(true); });
   $$('#tabs .tab').forEach(b=>b.addEventListener('click', e=>{
     e.stopPropagation();
-    if(b.dataset.view==='chat'){
-      const native=dshNativeBridge();
-      if(native){
-        const pending=(state.dshBgPending||[])[0];
-        if(pending?.sessionId) native.postMessage({type:'select',sessionId:pending.sessionId});
-        native.postMessage({type:'open-dsh'});
-        closeIsland(true);
-      }
-      else toast('请在 Aster App 内打开 DeepSeek Harness');
-      return;
-    }
     if(b.dataset.view==='sched'){
       askCalendar(false);
     }
@@ -6077,7 +6064,7 @@
   function v3AiList(){ return V3AIS.filter(function(x){ return x[0] !== 'dsh' || !!(settingsPrefs && settingsPrefs.hasDSH); }); }
   function v3AiPick(){ return v3AiList().find(function(x){ return x[0] === v3Local.openAI; }) || V3AIS[0]; }
   function v3AiLabel(){ const b = $('#aiOpen'); if (b) b.title = '打开 ' + v3AiPick()[1] + '（右键可以换）'; }
-  function v3AiOpen(){ const p = v3AiPick(); settingsNative({ type: 'open-ai', id: p[0], url: p[2] }); toast('正在打开 ' + p[1]); }
+  function v3AiOpen(){ const p = v3AiPick(), wait = p[0] === 'dsh' && dshConnected && (state.dshBgPending || [])[0]; if (wait && wait.sessionId) settingsNative({ type: 'select', sessionId: wait.sessionId }); settingsNative({ type: 'open-ai', id: p[0], url: p[2] }); toast('正在打开 ' + p[1]); }
   function v3AiMenu(show){
     const m = $('#aiMenu'); if (!m) return;
     if (show) m.innerHTML = v3AiList().map(function(x){ return '<button data-ai-go="' + x[0] + '" class="' + (x[0] === v3AiPick()[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('');
