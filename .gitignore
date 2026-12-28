@@ -9,3 +9,5 @@ _to_delete/
 .env
 *.key
 *.p12
+# 宣传片成片和源工程，不上传
+Aster-宣传片/
