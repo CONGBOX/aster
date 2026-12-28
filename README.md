@@ -6,7 +6,7 @@ Mac 上的灵动岛。抬眼看天气和日程，点开有待办和计时，还�
 
 **[下载最新版](https://github.com/CONGBOX/aster/releases/latest)**：在打开的页面里点 `Aster-版本号.dmg`。列表里的「Source code」是源码，不用下。
 
-需要 macOS 14 或更新版本，支持 Apple 芯片和 Intel。
+需要 macOS 14 或更新版本，支持 Apple 芯片和 Intel。Intel 版还没有在 Intel Mac 上试过，可能会有问题。
 
 ### 第一次打开
 
