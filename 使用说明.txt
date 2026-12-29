@@ -42,8 +42,9 @@
 
 亮灯
   AI 在工作时，两侧会显示进度、待确认和完成。
-  到「设置 › 亮灯与通知」，打开 Claude Code 或 DeepSeek Harness 的开关，
+  到「设置 › 亮灯与通知」，打开 Claude Code、Codex 或 DeepSeek Harness 的开关，
   再把那个软件完全退出重开，就接上了。没装的不会出现。
+  Codex 多一步：重开后输入 /hooks，信任 Aster 的那几条，灯才会亮。它没有红灯，因为它不会报告出错。
   只看得到在这台 Mac 上跑的任务，云端的任务不会亮。
 
 你的数据

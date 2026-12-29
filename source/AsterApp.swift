@@ -150,12 +150,13 @@ final class BridgeServer {
     }
 }
 
-// MARK: - 接上 Claude Code 和 DeepSeek Harness
+// MARK: - 接上 Claude Code、Codex 和 DeepSeek Harness
 
-/// 设置里的两个开关。只增删 Aster 自己的那几行，改之前先备份，看不懂的文件一律不碰
+/// 设置里的几个开关。只增删 Aster 自己的那几行，改之前先备份，看不懂的文件一律不碰
 enum Links {
     static let home = NSHomeDirectory()
     static let claudeFolder = home + "/.claude"
+    static let codexFolder = home + "/.codex"
     static let dshFolder = home + "/.dsh"
     static let support = home + "/Library/Application Support/Aster"
     static let row = "aster-dsh-bridge"
@@ -176,7 +177,7 @@ enum Links {
         return path
     }
 
-    /// Aster 被删掉后，这条命令什么也不做，不会让 Claude Code 报错
+    /// Aster 被删掉后，这条命令什么也不做，不会让 Claude Code 或 Codex 报错
     private static func command(_ path: String, _ flag: String) -> String {
         let quoted = "'" + path.replacingOccurrences(of: "'", with: "'\\''") + "'"
         return "[ -x \(quoted) ] && \(quoted) \(flag) || true"
@@ -223,6 +224,35 @@ enum Links {
         if result["disabled"] as? Bool == true { return "已接上，但你的 Claude Code 关掉了所有 hooks，灯不会亮" }
         if result["ownBar"] as? Bool == true { return "已接上，重开 Claude 后生效。你自己的状态栏没动，所以看不到额度" }
         return "已接上。完全退出 Claude 再打开后生效"
+    }
+
+    // MARK: Codex
+
+    static let codexLog = support + "/codex-activity.jsonl"
+
+    /// Codex 不运行没被信任过的命令，又查不到信没信任，所以看有没有收到过信号（seen）
+    static func codex() -> [String: Any] {
+        let found = files.fileExists(atPath: codexFolder) || NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.openai.codex") != nil
+        guard files.fileExists(atPath: codexFolder) else { return ["found": found, "on": false] }
+        let text = (try? read(codexFolder + "/hooks.json")) ?? "", config = (try? read(codexFolder + "/config.toml")) ?? ""
+        let state = call("codexState", [text, config, command(program ?? "", "--codex-hook")])
+        let size = (try? files.attributesOfItem(atPath: codexLog))?[.size] as? Int ?? 0
+        return ["found": true, "on": state["on"] as? Bool ?? false, "current": state["current"] as? Bool ?? false,
+                "disabled": state["disabled"] as? Bool ?? false, "seen": size > 0]
+    }
+
+    static func setCodex(_ on: Bool) throws -> String {
+        guard files.fileExists(atPath: codexFolder) else { throw Failure("先打开一次 Codex，再回来接") }
+        guard let program = program ?? (on ? nil : "") else { throw Failure("先把 Aster 拖进「应用程序」，从那里打开") }
+        let path = codexFolder + "/hooks.json"
+        let result = call("editCodex", [try read(path), on, command(program, "--codex-hook")])
+        guard result["error"] as? Bool == false, let text = result["text"] as? String else { throw Failure("Codex 的设置文件看不懂，没有改动") }
+        try write(text, to: path)
+        // 清空旧记录：断开后灯马上灭；重新接上后，要再收到信号才算通了
+        if files.fileExists(atPath: codexLog) { try? Data().write(to: URL(fileURLWithPath: codexLog)) }
+        if !on { return "已断开。完全退出 Codex 再打开后生效" }
+        if codex()["disabled"] as? Bool == true { return "已接上，但你的 Codex 关掉了 hooks，灯不会亮" }
+        return "还差一步：完全退出 Codex 再打开，输入 /hooks，信任 Aster 的那几条"
     }
 
     // MARK: DeepSeek Harness
@@ -291,13 +321,15 @@ enum Links {
         guard program != nil else { return }
         let state = claude()
         if state["on"] as? Bool == true, state["current"] as? Bool == false { _ = try? setClaude(true) }
+        let gpt = codex()
+        if gpt["on"] as? Bool == true, gpt["current"] as? Bool == false { _ = try? setCodex(true) }
         let harness = dsh()
         if harness["on"] as? Bool == true, harness["old"] as? Bool == false { try? copyPlugin() }
     }
 
-    // MARK: 被 Claude Code 叫起来时
+    // MARK: 被 Claude Code 或 Codex 叫起来时
 
-    /// Claude Code 每一步会叫一次：记下时间和状态就退出，不记对话内容，也不打开界面
+    /// 它们每一步会叫一次：记下时间和状态就退出，不记对话内容，也不打开界面
     static func runAsHelper(_ flag: String) {
         let input = isatty(0) == 0 ? (try? FileHandle.standardInput.readToEnd()) ?? Data() : Data()
         let data = (try? JSONSerialization.jsonObject(with: input)) as? [String: Any] ?? [:]
@@ -312,13 +344,14 @@ enum Links {
             print(([model] + used).filter { !$0.isEmpty }.joined(separator: " · "))
             return
         }
+        // 这里不能往外打印任何东西：Codex 会把输出当成给它的指令
         let name = data["hook_event_name"] as? String ?? ""
         guard !name.isEmpty else { return }
         let record: [String: Any] = ["at": Int(Date().timeIntervalSince1970 * 1000), "event": ["PreToolUse", "PostToolUse"].contains(name) ? "UserPromptSubmit" : name,
                                      "session": data["session_id"] as? String ?? "", "model": model, "notification": data["notification_type"] as? String ?? ""]
         guard var line = SafeJSON.data(record) else { return }
         line.append(10)
-        let path = support + "/claude-activity.jsonl"
+        let path = flag == "--codex-hook" ? codexLog : support + "/claude-activity.jsonl"
         if let size = (try? files.attributesOfItem(atPath: path))?[.size] as? Int, size > 1_000_000, let old = files.contents(atPath: path) {   // 只留最近的一段
             let recent = old.suffix(200_000), start = recent.firstIndex(of: 10).map { recent.index(after: $0) } ?? recent.startIndex
             try? Data(recent[start...]).write(to: URL(fileURLWithPath: path), options: .atomic)
@@ -341,33 +374,65 @@ function readClaude(text) {
   if (!isMap(c) || (c.hooks !== undefined && !isMap(c.hooks))) throw new Error('format');
   return c;
 }
+function pretty(c, text) { return JSON.stringify(c, null, (/\n([ \t]+)"/.exec(String(text || '')) || [])[1] || '  ') + '\n'; }
+function strip(hooks, ours) {
+  Object.keys(hooks).forEach(function (event) {
+    if (!Array.isArray(hooks[event])) return;
+    var touched = false, groups = [];
+    hooks[event].forEach(function (g) {
+      if (!g || !Array.isArray(g.hooks) || !g.hooks.some(ours)) { groups.push(g); return; }
+      touched = true; g.hooks = g.hooks.filter(function (h) { return !ours(h); });
+      if (g.hooks.length) groups.push(g);
+    });
+    if (touched) { if (groups.length) hooks[event] = groups; else delete hooks[event]; }
+  });
+}
+function finder(c) { return function (event, test) { return (Array.isArray((c.hooks || {})[event]) ? c.hooks[event] : []).some(function (g) { return g && Array.isArray(g.hooks) && g.hooks.some(test); }); }; }
 function claudeState(text, hook) {
   var c; try { c = readClaude(text); } catch (e) { return { on: false, current: false, error: true }; }
-  function has(event, test) { return (Array.isArray((c.hooks || {})[event]) ? c.hooks[event] : []).some(function (g) { return g && Array.isArray(g.hooks) && g.hooks.some(test); }); }
+  var has = finder(c);
   return { on: has('UserPromptSubmit', isOurs) && has('Stop', isOurs), disabled: c.disableAllHooks === true, error: false,
     current: EVENTS.every(function (e) { return has(e, function (h) { return h && h.command === hook; }); }) };
 }
 function editClaude(text, on, hook, bar) {
   var c; try { c = readClaude(text); } catch (e) { return { error: true }; }
   var hooks = c.hooks || {};
-  Object.keys(hooks).forEach(function (event) {
-    if (!Array.isArray(hooks[event])) return;
-    var touched = false, groups = [];
-    hooks[event].forEach(function (g) {
-      if (!g || !Array.isArray(g.hooks) || !g.hooks.some(isOurs)) { groups.push(g); return; }
-      touched = true; g.hooks = g.hooks.filter(function (h) { return !isOurs(h); });
-      if (g.hooks.length) groups.push(g);
-    });
-    if (touched) { if (groups.length) hooks[event] = groups; else delete hooks[event]; }
-  });
+  strip(hooks, isOurs);
   if (isOurBar(c.statusLine)) delete c.statusLine;
   if (on) {
     c.hooks = hooks;
     EVENTS.forEach(function (event) { hooks[event] = (Array.isArray(hooks[event]) ? hooks[event] : []).concat([{ matcher: '', hooks: [{ type: 'command', command: hook }] }]); });
     if (!c.statusLine) c.statusLine = { type: 'command', command: bar };
   } else if (c.hooks && !Object.keys(hooks).length) delete c.hooks;
-  var indent = (/\n([ \t]+)"/.exec(String(text || '')) || [])[1] || '  ';
-  return { error: false, text: JSON.stringify(c, null, indent) + '\n', ownBar: on && !isOurBar(c.statusLine), disabled: c.disableAllHooks === true };
+  return { error: false, text: pretty(c, text), ownBar: on && !isOurBar(c.statusLine), disabled: c.disableAllHooks === true };
+}
+
+// Codex 的 hooks.json：写法和 Claude Code 一样，事件少几个。Codex 自己的开关在 config.toml 里，只看不改
+var CODEX_EVENTS = ['UserPromptSubmit', 'PreToolUse', 'PostToolUse', 'PermissionRequest', 'Stop', 'Interrupt', 'SessionEnd'];
+function isCodexOurs(h) { return !!h && /--codex-hook\b/.test(String(h.command || '')); }
+function codexOff(config) {
+  var table = '', off = false;
+  String(config || '').split('\n').forEach(function (line) {
+    var t = /^\s*\[\s*([^\[\]]+?)\s*\]\s*(#.*)?$/.exec(line); if (t) { table = t[1]; return; }
+    if (/^\s*\[\[/.test(line)) { table = '[['; return; }
+    var m = /^\s*(features\s*\.\s*)?(?:codex_)?hooks\s*=\s*(true|false)\b/.exec(line);
+    if (m && (m[1] ? table === '' : table === 'features')) off = m[2] === 'false';
+  });
+  return off;
+}
+function codexState(text, config, hook) {
+  var c; try { c = readClaude(text); } catch (e) { return { on: false, current: false, error: true }; }
+  var has = finder(c);
+  return { on: has('UserPromptSubmit', isCodexOurs) && has('Stop', isCodexOurs), disabled: codexOff(config), error: false,
+    current: CODEX_EVENTS.every(function (e) { return has(e, function (h) { return h && h.command === hook; }); }) };
+}
+function editCodex(text, on, hook) {
+  var c; try { c = readClaude(text); } catch (e) { return { error: true }; }
+  c.hooks = c.hooks || {};
+  strip(c.hooks, isCodexOurs);
+  // Codex 会等命令跑完才继续，最多让它等 3 秒
+  if (on) CODEX_EVENTS.forEach(function (event) { c.hooks[event] = (Array.isArray(c.hooks[event]) ? c.hooks[event] : []).concat([{ hooks: [{ type: 'command', command: hook, timeout: 3 }] }]); });
+  return { error: false, text: pretty(c, text) };
 }
 
 // DeepSeek Harness 的 cordis.patch.yml：最外层是一个列表，每项插入几行插件
@@ -713,7 +778,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScri
     private var claudeActivityStamp: TimeInterval = 0
     /// 每个来源各记各的：上次改动的时间，和读到的会话
     private var activitySources: [String: (stamp: TimeInterval, sessions: [[String: Any]])] = [:]
-    private lazy var activityPaths = [NSHomeDirectory() + "/Library/Application Support/Aster/claude-activity.jsonl"]
+    private lazy var activityPaths = [Links.support + "/claude-activity.jsonl", Links.codexLog]
     private var claudeActivityBusy = false
     var settingsOpen = false
     var compactExt = false
@@ -1121,7 +1186,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScri
     private let linkQueue = DispatchQueue(label: "aster.links", qos: .userInitiated)
 
     private func pushLinks(_ result: [String: Any] = [:]) {
-        guard let json = jsonString(["claude": Links.claude(), "dsh": Links.dsh(), "result": result]) else { return }
+        guard let json = jsonString(["claude": Links.claude(), "codex": Links.codex(), "dsh": Links.dsh(), "result": result]) else { return }
         callPage("__asterLinks", json)
     }
 
@@ -1129,7 +1194,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScri
     func setLink(_ id: String, _ on: Bool) {
         linkQueue.async { [weak self] in
             do {
-                let text = try id == "dsh" ? Links.setDSH(on) : Links.setClaude(on)
+                let text = try id == "dsh" ? Links.setDSH(on) : id == "codex" ? Links.setCodex(on) : Links.setClaude(on)
                 self?.pushLinks(["ok": true, "text": text])
                 if id == "dsh", on { DispatchQueue.main.async { self?.setupBridge() } }
             } catch {
@@ -1829,7 +1894,7 @@ process.stdout.write(JSON.stringify(out));
         }
     }
 
-    // MARK: - Claude Code activity (hook-written JSONL)
+    // MARK: - Claude Code / Codex activity (hook-written JSONL)
 
     func setupClaudeActivity() {
         claudeActivityTimer?.cancel()
@@ -1873,7 +1938,7 @@ process.stdout.write(JSON.stringify(out));
                 continue
             }
             guard let text = activityTail(path) else { continue }
-            activitySources[path] = (mod, activitySessions(text))
+            activitySources[path] = (mod, activitySessions(text, name: path == Links.codexLog ? "Codex" : ""))
             claudeActivityStamp = max(claudeActivityStamp, mod)
             changed = true
         }
@@ -1890,15 +1955,15 @@ process.stdout.write(JSON.stringify(out));
     }
 
     /// 从记录里算出每个会话现在的状态；没开始和已结束的不要
-    private func activitySessions(_ text: String) -> [[String: Any]] {
+    private func activitySessions(_ text: String, name: String) -> [[String: Any]] {
         var sessions: [String: [String: Any]] = [:]
         for line in text.split(separator: "\n").suffix(500) {
             guard let obj = try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any] else { continue }
             let sid = obj["session"] as? String ?? ""
             if sid.isEmpty { continue }
             let at = (obj["at"] as? NSNumber)?.doubleValue ?? 0
-            var s = sessions[sid] ?? ["id": sid, "model": "", "state": "idle", "since": 0.0]
-            if let m = obj["model"] as? String, !m.isEmpty { s["model"] = m }
+            var s = sessions[sid] ?? ["id": sid, "model": name, "from": name.lowercased(), "state": "idle", "since": 0.0]
+            if let m = obj["model"] as? String, !m.isEmpty { s["model"] = m.hasPrefix("gpt-") ? "GPT-" + m.dropFirst(4) : m }
             var state: String?
             switch obj["event"] as? String ?? "" {
             case "UserPromptSubmit": state = "running"
@@ -1906,7 +1971,7 @@ process.stdout.write(JSON.stringify(out));
             case "Notification": if obj["notification"] as? String == "permission_prompt" { state = "pending" }
             case "PostToolUseFailure": state = "error"
             case "Stop": state = "done"
-            case "SessionEnd": state = "ended"
+            case "SessionEnd", "Interrupt": state = "ended"   // Interrupt：Codex 做到一半被你停下
             default: break
             }
             if let state { s["state"] = state; s["since"] = at }
@@ -4320,7 +4385,7 @@ process.stdout.write(JSON.stringify(out));
     }
 }
 
-if let flag = CommandLine.arguments.dropFirst().first, flag == "--claude-hook" || flag == "--claude-statusline" {
+if let flag = CommandLine.arguments.dropFirst().first, ["--claude-hook", "--claude-statusline", "--codex-hook"].contains(flag) {
     Links.runAsHelper(flag)
     exit(0)
 }

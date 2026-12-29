@@ -3533,7 +3533,7 @@
       html=`<h2>准备好了</h2><p>不用一次记住。第一次用到哪个功能，我再教哪个；想一次看完，去「设置 › 玩法」。</p>
         <div class="ob-row"><b>登录 Mac 时自动启动</b><button class="ob-switch ${on?'on':''}" data-ob-action="startup" aria-label="登录时启动"><i></i></button></div>`
         + (light ? v3LinkRows((id,name,on)=>`<div class="ob-row"><b>${name} 亮灯</b><button class="ob-switch ${on?'on':''}" data-ob-action="link" data-link="${id}" aria-label="${name} 亮灯"><i></i></button></div>`).join('')
-        + ['claude','dsh'].filter(id=>v3LinkNote[id]).map(id=>`<p class="ob-note">${esc(v3LinkNote[id])}。</p>`).join('') : '');
+        + ['claude','codex','dsh'].filter(id=>v3LinkNote[id]).map(id=>`<p class="ob-note">${esc(v3LinkNote[id])}。</p>`).join('') : '');
     }
     body.innerHTML=html;
     window.__asterMobiusInit && window.__asterMobiusInit();
@@ -5869,8 +5869,9 @@
     if (state.activeView === 'onboarding' && onboardingStep === onboardingStepCount - 1) renderOnboarding();
   };
   function v3LinkRows(row) {
-    const L = v3Links || {}, c = L.claude || {}, d = L.dsh || {}, out = [];
+    const L = v3Links || {}, c = L.claude || {}, g = L.codex || {}, d = L.dsh || {}, out = [];
     if (c.found) out.push(row('claude', 'Claude Code', c.on, v3LinkNote.claude ? esc(v3LinkNote.claude) + '。' : c.on ? (c.disabled ? '已接上，但它的设置里关掉了所有 hooks，灯不会亮。' : '已接上。只看得到在这台 Mac 上跑的任务。') : '打开后，它在这台 Mac 上工作时会亮灯。'));
+    if (g.found) out.push(row('codex', 'Codex', g.on, g.on && g.disabled ? '已接上，但它的设置里关掉了 hooks，灯不会亮。' : g.on && g.seen ? '已接上，收到过它的信号。' : v3LinkNote.codex ? esc(v3LinkNote.codex) + '。' : g.on ? '还没收到信号。在 Codex 里输入 /hooks，看看 Aster 的那几条有没有信任。' : '打开后，它在这台 Mac 上工作时会亮灯。要在 Codex 里信任一次。'));
     if (d.found) out.push(row('dsh', 'DeepSeek Harness', d.on, v3LinkNote.dsh && !(d.on && dshConnected) ? esc(v3LinkNote.dsh) + '。' : d.old ? '以前在 Harness 里装的插件，要断开请到它的插件页移除。' : d.on ? (dshConnected ? '已接上，正在收它的进度。' : '已接上。没收到进度时，完全退出 Harness 再打开。') : '打开后，显示它的进度、待确认和完成。'));
     return out;
   }
@@ -5883,7 +5884,7 @@
     const links = v3LinkRows(function(id, name, on, sub){ return '<div class="st-row"><div><b>' + name + '</b><span class="sub">' + sub + '</span></div><button class="st-switch' + (on ? ' on' : '') + '" data-st-act="link" data-link="' + id + '" aria-label="' + name + '"><i></i></button></div>'; }).join('');
     return '' +
       '<div class="st-head"><h3>亮灯与通知</h3><p>AI 在工作时，岛的两侧会亮起它的名字和数量。</p></div>' +
-      (links || '<div class="st-note">这台 Mac 上装了 Claude Code 或 DeepSeek Harness 后，这里会出现开关。</div>') +
+      (links || '<div class="st-note">这台 Mac 上装了 Claude Code、Codex 或 DeepSeek Harness 后，这里会出现开关。</div>') +
       '<div class="st-lightrow"><span class="ld"></span><b>正在进行</b><span>紫色呼吸 · 一直在</span></div>' +
       '<div class="st-lightrow"><span class="ld a"></span><b>待确认</b><span>黄色常亮 · 直到你点掉</span></div>' +
       '<div class="st-lightrow"><span class="ld g"></span><b>已完成</b><span>绿色 · ' + (v3Local.doneSeconds === '0' ? '展开后收起' : (v3Local.doneSeconds || '3') + ' 秒自己收') + '</span></div>' +
@@ -6073,7 +6074,7 @@
      when 什么时候算「第一次用到」，没有 when 的不主动弹；hover 等鼠标移上去再教；go 旁边多给一个按钮。 */
   const shownOn = q => { const e = $(q); return !!e && e.getClientRects().length > 0; };
   const miraReady = () => !!((v3AI.keys || {})[v3AI.provider] || v3AI.provider === 'custom' || (dshConnected && dshMira));
-  const linkFound = () => ['claude','dsh'].some(id => v3Links && v3Links[id] && v3Links[id].found);
+  const linkFound = () => ['claude','codex','dsh'].some(id => v3Links && v3Links[id] && v3Links[id].found);
   const GUIDE = [
     { id:'todo', plug:'calendar', name:'日历 + 待办', what:'今天的安排和要做的事', view:'home', at:'.sec-date', when:() => shownOn('#homeTasks .task-row'),
       ops:[{k:'点一下待办',t:'就算完成，几秒内能撤销',on:['click','#homeTasks .task-row']},{k:'点月历里的日期',t:'看那天的待办',on:['click','.heat-cell[data-day]']}] },
@@ -6295,7 +6296,7 @@
     if (hit && !String(window.getSelection() || '')) settingsNative({ type: 'kb-reveal', path: hit.getAttribute('data-path') });
   });
 
-  /* ===== Claude Code 活动（hook 写的 claude-activity.jsonl） ===== */
+  /* ===== Claude Code 和 Codex 活动（hook 写的 claude-activity.jsonl、codex-activity.jsonl） ===== */
   var claudeSeenStates = {};
   var claudeEvent = null;
   var claudeEventTimer = null;
@@ -6305,6 +6306,7 @@
     if (lightOff) claudeEvent = null;
     const sessions = lightOff ? [] : ((payload && payload.sessions) || []);
     state.claudeActivities = sessions;
+    if (v3Links && v3Links.codex && !v3Links.codex.seen && ((payload && payload.sessions) || []).some(s => s.from === 'codex')) { v3Links.codex.seen = true; if (state.activeView === 'settings' && v3StCurrent === 'light') v3StRender(); }
     let newDone = null;
     sessions.forEach(function(s){
       const prev = claudeSeenStates[s.id];
